@@ -18,22 +18,22 @@
     "components": 486,
     "pads": 1431,
     "copperLines": 7,
-    "vias": 106,
+    "vias": 159,
     "ratlines": 200,
     "activeICsAndConns": 43
   },
   "drcSummary": [
     {
       "name": "Clearance Error",
-      "count": 69
+      "count": 183
     },
     {
       "name": "Physical Error",
-      "count": 106
+      "count": 159
     },
     {
       "name": "Connection Error",
-      "count": 1278
+      "count": 1279
     },
     {
       "name": "Netlist Error",
