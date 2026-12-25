@@ -1,0 +1,163 @@
+{
+  "counts": {
+    "components": 486,
+    "pads": 1431,
+    "componentPads": 1427,
+    "copperLines": 5823,
+    "vias": 622,
+    "pours": 9,
+    "ratlines": 0,
+    "activeICsAndConns": 43,
+    "pin1SilkDots": 43
+  },
+  "gates": {
+    "GATE-DRC": {
+      "pass": true,
+      "total_errors": 0,
+      "result": []
+    },
+    "GATE-PAD-CLR": {
+      "pass": true,
+      "pads_checked": 1427,
+      "min_cross_designator_clearance_mil": 14.9,
+      "min_cross_designator_clearance_mm": 0.3785,
+      "violation_count": 0,
+      "violations_sample": []
+    },
+    "GATE-ANGLE-01": {
+      "pass": false,
+      "violation_count": 71,
+      "free_deg2_bends": 1,
+      "sum_tia_violations": 24,
+      "violations_sample": [
+        {
+          "net": "AGND",
+          "layer": 1,
+          "x": 3996,
+          "y": 1603,
+          "angle_deg": 93.4,
+          "degree": 3
+        },
+        {
+          "net": "VDD_3V3_ADC",
+          "layer": 1,
+          "x": 4024,
+          "y": 2697,
+          "angle_deg": 90.0,
+          "degree": 3
+        },
+        {
+          "net": "V_BIAS_MID",
+          "layer": 2,
+          "x": 3203,
+          "y": 3117,
+          "angle_deg": 90.0,
+          "degree": 3
+        },
+        {
+          "net": "V_BIAS_MID",
+          "layer": 2,
+          "x": 3203,
+          "y": 3117,
+          "angle_deg": 90.0,
+          "degree": 3
+        },
+        {
+          "net": "V_BIAS_MID",
+          "layer": 2,
+          "x": 1994,
+          "y": 3117,
+          "angle_deg": 90.0,
+          "degree": 3
+        },
+        {
+          "net": "V_BIAS_MID",
+          "layer": 2,
+          "x": 2574,
+          "y": 3117,
+          "angle_deg": 91.9,
+          "degree": 3
+        },
+        {
+          "net": "TIA_OUT_06",
+          "layer": 2,
+          "x": 1792,
+          "y": 2933,
+          "angle_deg": 90.0,
+          "degree": 3
+        },
+        {
+          "net": "TIA_OUT_06",
+          "layer": 2,
+          "x": 1792,
+          "y": 2933,
+          "angle_deg": 86.2,
+          "degree": 3
+        },
+        {
+          "net": "SUM_CH41",
+          "layer": 2,
+          "x": 1190,
+          "y": 1581,
+          "angle_deg": 90.0,
+          "degree": 3
+        },
+        {
+          "net": "SUM_CH41",
+          "layer": 2,
+          "x": 1190,
+          "y": 1581,
+          "angle_deg": 90.0,
+          "degree": 3
+        },
+        {
+          "net": "SUM_CH27",
+          "layer": 2,
+          "x": 2774,
+          "y": 2445,
+          "angle_deg": 90.5,
+          "degree": 2
+        },
+        {
+          "net": "SUM_CH30",
+          "layer": 2,
+          "x": 3018,
+          "y": 2504,
+          "angle_deg": 45.0,
+          "degree": 2
+        },
+        {
+          "net": "AGND",
+          "layer": 1,
+          "x": 1342,
+          "y": 2246,
+          "angle_deg": 90.0,
+          "degree": 3
+        },
+        {
+          "net": "AGND",
+          "layer": 1,
+          "x": 2899,
+          "y": 598,
+          "angle_deg": 45.0,
+          "degree": 3
+        },
+        {
+          "net": "P5V_IN",
+          "layer": 1,
+          "x": 1380,
+          "y": 1222,
+          "angle_deg": 90.0,
+          "degree": 3
+        }
+      ]
+    },
+    "GATE-PIN1-DOT": {
+      "pass": true,
+      "active_ics_checked": 43,
+      "silk_dots_found": 43,
+      "missing_count": 0,
+      "missing_designators": []
+    }
+  }
+}

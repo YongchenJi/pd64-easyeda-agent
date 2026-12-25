@@ -1,0 +1,39 @@
+{
+  "project": {
+    "projectUuid": "bfc58187776444239950507df0a46035",
+    "boardName": "Board1",
+    "schematicUuid": "8e8cfb34bb508a39",
+    "schematicName": "Schematic1",
+    "pcbUuid": "2b4b82728b3b850d",
+    "pcbName": "PCB1",
+    "pages": [
+      {
+        "name": "P1",
+        "uuid": "33532e983718e477"
+      }
+    ]
+  },
+  "population": {
+    "page": "P1",
+    "placed": 38,
+    "wires": 109,
+    "no_connects": 0,
+    "errors": []
+  },
+  "verification": {
+    "persist": {
+      "ok": true,
+      "value": {
+        "notApplicable": true,
+        "waitedMs": 0
+      }
+    },
+    "consistent": {
+      "ok": true,
+      "timeout": false,
+      "startTime": 1798177268916,
+      "endTime": 1798177269553
+    },
+    "drc": false
+  }
+}

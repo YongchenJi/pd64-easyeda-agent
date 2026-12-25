@@ -1,0 +1,49 @@
+* PD64_Rev4.1 Pre-Tapeout Sign-Off - Test 4: 1 uA Optical Overload Hardware Clamp Verification
+* Verify OPA320 output & MCP33131-05 AIN+ stay permanently below VREF + 0.3V = 2.80V under 1 uA overload
+* Rails: AD8608 +2.80V / -2.49V, OPA320 +2.74V / 0V, VREF = +2.500V (abs max AIN+ = 2.80V)
+
+.lib "/Users/yongchenji/Library/Application Support/LTspice/lib/sub/ADI.lib"
+.lib "/Users/yongchenji/Library/Application Support/LTspice/lib/sub/OPAx320.lib"
+
+V_VDD_TIA vp_tia 0 2.80
+V_VSS_TIA vn_tia 0 -2.49
+V_VDD_OPA vp_opa 0 2.74
+V_BIAS    vbias  0 49.04m
+
+* Optical overload step: 0 nA -> 1 uA at t=5us (100ns edge), held to 100us
+I_pd    inn vbias PULSE(0 1u 5u 100n 100n 200u 400u)
+C_pd    inn vbias 10p
+C_cm    inn 0     8.8p
+C_diff  inn vbias 2.6p
+R_sh    inn vbias 5G
+R_f     inn tia_out 20Meg
+C_f     inn tia_out 1.5p
+X_u1    vbias inn vp_tia vn_tia tia_out AD8608
+
+* Selected MUX path (worst-case lowest RON=9R for maximum drive into OPA320)
+R_iso    tia_out n_iso 100
+C_soff   n_iso   0     13p
+R_mux    n_iso   mux   9
+C_mux    mux     0     155p
+R_pd_mux mux     0     1Meg
+
+X_buf    mux buf vp_opa 0 buf OPAx320-Q1
+R_adc    buf v_adc 68
+C_adc    v_adc 0   4.7n
+
+.options reltol=1e-6 abstol=1e-12 vntol=1e-7 trtol=2 numdgt=7 plotwinsize=0
+.tran 0 100u 0 10n
+
+.meas tran tia_peak_V     MAX  V(tia_out)
+.meas tran mux_peak_V     MAX  V(mux)
+.meas tran opa_peak_V     MAX  V(buf)
+.meas tran ain_peak_V     MAX  V(v_adc)
+.meas tran ain_ss_V       FIND V(v_adc)   AT=95u
+.meas tran opa_ss_V       FIND V(buf)     AT=95u
+.meas tran mux_ss_V       FIND V(mux)     AT=95u
+.meas tran tia_ss_V       FIND V(tia_out) AT=95u
+.meas tran margin_2p8V_mV PARAM (2.80 - ain_peak_V)*1e3
+.meas tran opa_in_curr_uA FIND I(R_mux)*1e6 AT=95u
+.meas tran opa_in_pk_uA   MAX  I(R_mux)*1e6 FROM=10u TO=95u
+
+.end

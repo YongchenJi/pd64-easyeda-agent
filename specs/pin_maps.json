@@ -1,0 +1,2267 @@
+{
+  "SFH2704": {
+    "name": "SFH 2704",
+    "lcsc": "C27316962",
+    "footprintName": "-",
+    "symbolUuid": "a9c3afe6c9a74dffbe3dd1e2bd1b0e03",
+    "footprintUuid": "4a448d53d8a74b8b95a8b24f714c56a1",
+    "geom": {
+      "uuid": "a9c3afe6c9a74dffbe3dd1e2bd1b0e03",
+      "bodyBBox": {
+        "minX": -16.5,
+        "minY": -17.5,
+        "maxX": 10.5,
+        "maxY": 7.5
+      },
+      "fullBBox": {
+        "minX": -20,
+        "minY": -17.5,
+        "maxX": 20,
+        "maxY": 7.5
+      },
+      "pins": [
+        {
+          "pinId": "e11",
+          "pinNumber": "2",
+          "pinName": "-",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e15",
+          "pinNumber": "1",
+          "pinName": "+",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "AD8608ARUZ": {
+    "name": "AD8608ARUZ",
+    "lcsc": "C578776",
+    "footprintName": "TSSOP-14",
+    "symbolUuid": "622ed102f47443d6a158429edb570bde",
+    "footprintUuid": "0ed85a9919db4ee9a11244d42ebeb18a",
+    "geom": {
+      "uuid": "622ed102f47443d6a158429edb570bde",
+      "bodyBBox": {
+        "minX": -35,
+        "minY": -40,
+        "maxX": 35,
+        "maxY": 40
+      },
+      "fullBBox": {
+        "minX": -45,
+        "minY": -40,
+        "maxX": 45,
+        "maxY": 40
+      },
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "OUTA",
+          "x": -45,
+          "y": 30,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "-INA",
+          "x": -45,
+          "y": 20,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "3",
+          "pinName": "+INA",
+          "x": -45,
+          "y": 10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e17",
+          "pinNumber": "4",
+          "pinName": "V+",
+          "x": -45,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e21",
+          "pinNumber": "5",
+          "pinName": "+INB",
+          "x": -45,
+          "y": -10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e25",
+          "pinNumber": "6",
+          "pinName": "-INB",
+          "x": -45,
+          "y": -20,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e29",
+          "pinNumber": "7",
+          "pinName": "OUTB",
+          "x": -45,
+          "y": -30,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e33",
+          "pinNumber": "8",
+          "pinName": "OUTC",
+          "x": 45,
+          "y": -30,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e37",
+          "pinNumber": "9",
+          "pinName": "-INC",
+          "x": 45,
+          "y": -20,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e41",
+          "pinNumber": "10",
+          "pinName": "+INC",
+          "x": 45,
+          "y": -10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e45",
+          "pinNumber": "11",
+          "pinName": "V-",
+          "x": 45,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e49",
+          "pinNumber": "12",
+          "pinName": "+IND",
+          "x": 45,
+          "y": 10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e53",
+          "pinNumber": "13",
+          "pinName": "-IND",
+          "x": 45,
+          "y": 20,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e57",
+          "pinNumber": "14",
+          "pinName": "OUTD",
+          "x": 45,
+          "y": 30,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "AD8605ARTZ": {
+    "name": "AD8605ARTZ-R2_C59804",
+    "lcsc": "C59804",
+    "footprintName": "SOT-23-5",
+    "symbolUuid": "bb025b8877274e17a8736b477b704693",
+    "footprintUuid": "f5340d43f35d4bbaafc643266e8eedc1",
+    "geom": {
+      "uuid": "bb025b8877274e17a8736b477b704693",
+      "bodyBBox": {
+        "minX": -20.5,
+        "minY": -20.5,
+        "maxX": 20.5,
+        "maxY": 20.5
+      },
+      "fullBBox": {
+        "minX": -40,
+        "minY": -40,
+        "maxX": 40,
+        "maxY": 40
+      },
+      "pins": [
+        {
+          "pinId": "e6",
+          "pinNumber": "1",
+          "pinName": "OUT",
+          "x": 40,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 20,
+          "direction": "OUT"
+        },
+        {
+          "pinId": "e10",
+          "pinNumber": "2",
+          "pinName": "-V",
+          "x": 0,
+          "y": -40,
+          "rotation": 270,
+          "side": "bottom",
+          "length": 20,
+          "direction": "Power"
+        },
+        {
+          "pinId": "e14",
+          "pinNumber": "3",
+          "pinName": "+IN",
+          "x": -40,
+          "y": -10,
+          "rotation": 180,
+          "side": "left",
+          "length": 20,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e18",
+          "pinNumber": "4",
+          "pinName": "-IN",
+          "x": -40,
+          "y": 10,
+          "rotation": 180,
+          "side": "left",
+          "length": 20,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e22",
+          "pinNumber": "5",
+          "pinName": "+V",
+          "x": 0,
+          "y": 40,
+          "rotation": 90,
+          "side": "top",
+          "length": 20,
+          "direction": "Power"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "TMUX1208PWR": {
+    "name": "TMUX1208PWR",
+    "lcsc": "C494728",
+    "footprintName": "TSSOP-16",
+    "symbolUuid": "7d9a3b09f2d24d8391023733d6b9e302",
+    "footprintUuid": "38556d29f2a8404da2362afdf44ca719",
+    "geom": {
+      "uuid": "7d9a3b09f2d24d8391023733d6b9e302",
+      "bodyBBox": {
+        "minX": -25,
+        "minY": -45,
+        "maxX": 25,
+        "maxY": 45
+      },
+      "fullBBox": {
+        "minX": -35,
+        "minY": -45,
+        "maxX": 35,
+        "maxY": 45
+      },
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "A0",
+          "x": -35,
+          "y": 35,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "EN",
+          "x": -35,
+          "y": 25,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "3",
+          "pinName": "NC",
+          "x": -35,
+          "y": 15,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e17",
+          "pinNumber": "4",
+          "pinName": "S1",
+          "x": -35,
+          "y": 5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e21",
+          "pinNumber": "5",
+          "pinName": "S2",
+          "x": -35,
+          "y": -5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e25",
+          "pinNumber": "6",
+          "pinName": "S3",
+          "x": -35,
+          "y": -15,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e29",
+          "pinNumber": "7",
+          "pinName": "S4",
+          "x": -35,
+          "y": -25,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e33",
+          "pinNumber": "8",
+          "pinName": "D",
+          "x": -35,
+          "y": -35,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e37",
+          "pinNumber": "9",
+          "pinName": "S8",
+          "x": 35,
+          "y": -35,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e41",
+          "pinNumber": "10",
+          "pinName": "S7",
+          "x": 35,
+          "y": -25,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e45",
+          "pinNumber": "11",
+          "pinName": "S6",
+          "x": 35,
+          "y": -15,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e49",
+          "pinNumber": "12",
+          "pinName": "S5",
+          "x": 35,
+          "y": -5,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e53",
+          "pinNumber": "13",
+          "pinName": "VDD",
+          "x": 35,
+          "y": 5,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e57",
+          "pinNumber": "14",
+          "pinName": "GND",
+          "x": 35,
+          "y": 15,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e61",
+          "pinNumber": "15",
+          "pinName": "A2",
+          "x": 35,
+          "y": 25,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e65",
+          "pinNumber": "16",
+          "pinName": "A1",
+          "x": 35,
+          "y": 35,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "OPA320AIDBVR": {
+    "name": "OPA320AIDBVR",
+    "lcsc": "C92494",
+    "footprintName": "SOT-23-5",
+    "symbolUuid": "4a5ade8870dc49e2b6db466ada779cec",
+    "footprintUuid": "124f07aad233471aaaadd3ad027839dc",
+    "geom": {
+      "uuid": "4a5ade8870dc49e2b6db466ada779cec",
+      "bodyBBox": {
+        "minX": -20.5,
+        "minY": -20.5,
+        "maxX": 20.5,
+        "maxY": 20.5
+      },
+      "fullBBox": {
+        "minX": -40,
+        "minY": -40,
+        "maxX": 40,
+        "maxY": 40
+      },
+      "pins": [
+        {
+          "pinId": "e9",
+          "pinNumber": "1",
+          "pinName": "OUT",
+          "x": 40,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 20,
+          "direction": "OUT"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "2",
+          "pinName": "V-",
+          "x": 0,
+          "y": -40,
+          "rotation": 270,
+          "side": "bottom",
+          "length": 20,
+          "direction": "Power"
+        },
+        {
+          "pinId": "e17",
+          "pinNumber": "3",
+          "pinName": "IN+",
+          "x": -40,
+          "y": -10,
+          "rotation": 180,
+          "side": "left",
+          "length": 20,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e21",
+          "pinNumber": "4",
+          "pinName": "IN-",
+          "x": -40,
+          "y": 10,
+          "rotation": 180,
+          "side": "left",
+          "length": 20,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e25",
+          "pinNumber": "5",
+          "pinName": "V+",
+          "x": 0,
+          "y": 40,
+          "rotation": 90,
+          "side": "top",
+          "length": 20,
+          "direction": "Power"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "MCP33131-05": {
+    "name": "MCP33131-05-E/MS",
+    "lcsc": "C635975",
+    "footprintName": "MSOP-10",
+    "symbolUuid": "7c979472009f43eb9977ba27dd9f6cec",
+    "footprintUuid": "1cd18800f776498999364a5bf87f99c9",
+    "geom": {
+      "uuid": "7c979472009f43eb9977ba27dd9f6cec",
+      "bodyBBox": {
+        "minX": -35,
+        "minY": -30,
+        "maxX": 35,
+        "maxY": 30
+      },
+      "fullBBox": {
+        "minX": -45,
+        "minY": -30,
+        "maxX": 45,
+        "maxY": 30
+      },
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "VREF",
+          "x": -45,
+          "y": 20,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "AVDD",
+          "x": -45,
+          "y": 10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "3",
+          "pinName": "AIN+",
+          "x": -45,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e17",
+          "pinNumber": "4",
+          "pinName": "AIN-",
+          "x": -45,
+          "y": -10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e21",
+          "pinNumber": "5",
+          "pinName": "GND",
+          "x": -45,
+          "y": -20,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e25",
+          "pinNumber": "6",
+          "pinName": "CNVST",
+          "x": 45,
+          "y": -20,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e29",
+          "pinNumber": "7",
+          "pinName": "SDO",
+          "x": 45,
+          "y": -10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e33",
+          "pinNumber": "8",
+          "pinName": "SCLK",
+          "x": 45,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e37",
+          "pinNumber": "9",
+          "pinName": "SDI",
+          "x": 45,
+          "y": 10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e41",
+          "pinNumber": "10",
+          "pinName": "DVIO",
+          "x": 45,
+          "y": 20,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "LT3042EMSE": {
+    "name": "LT3042EMSE#PBF_C666561",
+    "lcsc": "C666561",
+    "footprintName": "MSOP-10-EP",
+    "symbolUuid": "cba2eba8d5984894b2b5ed528fbc6560",
+    "footprintUuid": "d85733bac77e4a5d90c224658d4b84c3",
+    "geom": {
+      "uuid": "cba2eba8d5984894b2b5ed528fbc6560",
+      "bodyBBox": {
+        "minX": -35,
+        "minY": -30,
+        "maxX": 35,
+        "maxY": 30
+      },
+      "fullBBox": {
+        "minX": -45,
+        "minY": -30,
+        "maxX": 45,
+        "maxY": 50
+      },
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "IN",
+          "x": -45,
+          "y": 20,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "IN",
+          "x": -45,
+          "y": 10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "3",
+          "pinName": "EN/UV",
+          "x": -45,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e17",
+          "pinNumber": "4",
+          "pinName": "PG",
+          "x": -45,
+          "y": -10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e21",
+          "pinNumber": "5",
+          "pinName": "ILIM",
+          "x": -45,
+          "y": -20,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e25",
+          "pinNumber": "6",
+          "pinName": "PGFB",
+          "x": 45,
+          "y": -20,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e29",
+          "pinNumber": "7",
+          "pinName": "SET",
+          "x": 45,
+          "y": -10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e33",
+          "pinNumber": "8",
+          "pinName": "GND",
+          "x": 45,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e37",
+          "pinNumber": "9",
+          "pinName": "OUTS",
+          "x": 45,
+          "y": 10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e41",
+          "pinNumber": "10",
+          "pinName": "OUT",
+          "x": 45,
+          "y": 20,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e45",
+          "pinNumber": "11",
+          "pinName": "EP",
+          "x": 0,
+          "y": 50,
+          "rotation": 90,
+          "side": "top",
+          "length": 20,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "LT3093EMSE": {
+    "name": "LT3093EMSE#PBF",
+    "lcsc": "C670482",
+    "footprintName": "MSOP-12-EP",
+    "symbolUuid": "6ba2b532ed054e82aebf98769f073df6",
+    "footprintUuid": "5baff9bea39b45838bf00fd970c8169d",
+    "geom": {
+      "uuid": "6ba2b532ed054e82aebf98769f073df6",
+      "bodyBBox": {
+        "minX": -35,
+        "minY": -35,
+        "maxX": 35,
+        "maxY": 35
+      },
+      "fullBBox": {
+        "minX": -45,
+        "minY": -35,
+        "maxX": 45,
+        "maxY": 45
+      },
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "IN",
+          "x": -45,
+          "y": 25,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "IN",
+          "x": -45,
+          "y": 15,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "3",
+          "pinName": "EN/UV",
+          "x": -45,
+          "y": 5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e17",
+          "pinNumber": "4",
+          "pinName": "PG",
+          "x": -45,
+          "y": -5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e21",
+          "pinNumber": "5",
+          "pinName": "PGFB",
+          "x": -45,
+          "y": -15,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e25",
+          "pinNumber": "6",
+          "pinName": "ILIM",
+          "x": -45,
+          "y": -25,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e29",
+          "pinNumber": "7",
+          "pinName": "VIOC",
+          "x": 45,
+          "y": -25,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e33",
+          "pinNumber": "8",
+          "pinName": "SET",
+          "x": 45,
+          "y": -15,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e37",
+          "pinNumber": "9",
+          "pinName": "GND",
+          "x": 45,
+          "y": -5,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e41",
+          "pinNumber": "10",
+          "pinName": "OUTS",
+          "x": 45,
+          "y": 5,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e45",
+          "pinNumber": "11",
+          "pinName": "OUT",
+          "x": 45,
+          "y": 15,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e49",
+          "pinNumber": "12",
+          "pinName": "OUT",
+          "x": 45,
+          "y": 25,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e53",
+          "pinNumber": "13",
+          "pinName": "IN",
+          "x": 0,
+          "y": 45,
+          "rotation": 90,
+          "side": "top",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "AP2112K-3.3": {
+    "name": "AP2112K-3.3TRG1",
+    "lcsc": "C51118",
+    "footprintName": "SOT-25-5",
+    "symbolUuid": "5a7d9ffd1060435ba9921de5b7db9ef8",
+    "footprintUuid": "638bd2b4117843ec8eeac7d8ba8fbf66",
+    "geom": {
+      "uuid": "5a7d9ffd1060435ba9921de5b7db9ef8",
+      "bodyBBox": {
+        "minX": -40,
+        "minY": -20,
+        "maxX": 40,
+        "maxY": 20
+      },
+      "fullBBox": {
+        "minX": -50,
+        "minY": -20,
+        "maxX": 50,
+        "maxY": 20
+      },
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "VIN",
+          "x": -50,
+          "y": 10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "GND",
+          "x": -50,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "3",
+          "pinName": "EN",
+          "x": -50,
+          "y": -10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e17",
+          "pinNumber": "4",
+          "pinName": "NC",
+          "x": 50,
+          "y": -10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e21",
+          "pinNumber": "5",
+          "pinName": "VOUT",
+          "x": 50,
+          "y": 10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "AP2112K-1.8": {
+    "name": "AP2112K-1.8TRG1",
+    "lcsc": "C176944",
+    "footprintName": "SOT-25",
+    "symbolUuid": "9a5678c95383489b9fa2fad0284d4bc4",
+    "footprintUuid": "efd7563cf60b470da659772db77f2f06",
+    "geom": {
+      "uuid": "9a5678c95383489b9fa2fad0284d4bc4",
+      "bodyBBox": {
+        "minX": -30,
+        "minY": -20,
+        "maxX": 30,
+        "maxY": 20
+      },
+      "fullBBox": {
+        "minX": -40,
+        "minY": -20,
+        "maxX": 40,
+        "maxY": 20
+      },
+      "pins": [
+        {
+          "pinId": "e3",
+          "pinNumber": "5",
+          "pinName": "VOUT",
+          "x": 40,
+          "y": 10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e7",
+          "pinNumber": "4",
+          "pinName": "NC",
+          "x": 40,
+          "y": -10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e11",
+          "pinNumber": "3",
+          "pinName": "EN",
+          "x": -40,
+          "y": -10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e15",
+          "pinNumber": "2",
+          "pinName": "GND",
+          "x": -40,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e19",
+          "pinNumber": "1",
+          "pinName": "VIN",
+          "x": -40,
+          "y": 10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "ADR4525BRZ": {
+    "name": "ADR4525BRZ",
+    "lcsc": "C395112",
+    "footprintName": "SOIC-8",
+    "symbolUuid": "ac6bfb58af4c407aa67b1d3d5047682c",
+    "footprintUuid": "2e6932429ae745aea190762fe65ff34b",
+    "geom": {
+      "uuid": "ac6bfb58af4c407aa67b1d3d5047682c",
+      "bodyBBox": {
+        "minX": -30,
+        "minY": -25,
+        "maxX": 30,
+        "maxY": 25
+      },
+      "fullBBox": {
+        "minX": -40,
+        "minY": -25,
+        "maxX": 40,
+        "maxY": 25
+      },
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "NIC",
+          "x": -40,
+          "y": 15,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "VIN",
+          "x": -40,
+          "y": 5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "3",
+          "pinName": "NIC",
+          "x": -40,
+          "y": -5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e17",
+          "pinNumber": "4",
+          "pinName": "GND",
+          "x": -40,
+          "y": -15,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e21",
+          "pinNumber": "5",
+          "pinName": "NIC",
+          "x": 40,
+          "y": -15,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e25",
+          "pinNumber": "6",
+          "pinName": "VOUT",
+          "x": 40,
+          "y": -5,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e29",
+          "pinNumber": "7",
+          "pinName": "NIC",
+          "x": 40,
+          "y": 5,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e33",
+          "pinNumber": "8",
+          "pinName": "DNC",
+          "x": 40,
+          "y": 15,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "SN74LVC125APWR": {
+    "name": "SN74LVC125APWR",
+    "lcsc": "C7813",
+    "footprintName": "TSSOP-14",
+    "symbolUuid": "268b4d68e7ec48a2aa3698430d849bea",
+    "footprintUuid": "0ed85a9919db4ee9a11244d42ebeb18a",
+    "geom": {
+      "uuid": "268b4d68e7ec48a2aa3698430d849bea",
+      "bodyBBox": {
+        "minX": -30,
+        "minY": -42,
+        "maxX": 30,
+        "maxY": 42
+      },
+      "fullBBox": {
+        "minX": -40,
+        "minY": -42,
+        "maxX": 40,
+        "maxY": 42
+      },
+      "pins": [
+        {
+          "pinId": "e6",
+          "pinNumber": "1",
+          "pinName": "1OE",
+          "x": -40,
+          "y": 30,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e10",
+          "pinNumber": "2",
+          "pinName": "1A",
+          "x": -40,
+          "y": 20,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e14",
+          "pinNumber": "3",
+          "pinName": "1Y",
+          "x": -40,
+          "y": 10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e18",
+          "pinNumber": "4",
+          "pinName": "2OE",
+          "x": -40,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e22",
+          "pinNumber": "5",
+          "pinName": "2A",
+          "x": -40,
+          "y": -10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e26",
+          "pinNumber": "6",
+          "pinName": "2Y",
+          "x": -40,
+          "y": -20,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e30",
+          "pinNumber": "7",
+          "pinName": "GND",
+          "x": -40,
+          "y": -30,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e34",
+          "pinNumber": "8",
+          "pinName": "3Y",
+          "x": 40,
+          "y": -30,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e38",
+          "pinNumber": "9",
+          "pinName": "3A",
+          "x": 40,
+          "y": -20,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e42",
+          "pinNumber": "10",
+          "pinName": "3OE",
+          "x": 40,
+          "y": -10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e46",
+          "pinNumber": "11",
+          "pinName": "4Y",
+          "x": 40,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e50",
+          "pinNumber": "12",
+          "pinName": "4A",
+          "x": 40,
+          "y": 10,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e54",
+          "pinNumber": "13",
+          "pinName": "4OE",
+          "x": 40,
+          "y": 20,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e58",
+          "pinNumber": "14",
+          "pinName": "VCC",
+          "x": 40,
+          "y": 30,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "1N5819W": {
+    "name": "B5819W SL",
+    "lcsc": "C8598",
+    "footprintName": "SOD-123",
+    "symbolUuid": "6ee0a1ed6a61463bbe2892c94c82e975",
+    "footprintUuid": "1b8b3d7324614d54bbe2e659eb37cdec",
+    "geom": {
+      "uuid": "6ee0a1ed6a61463bbe2892c94c82e975",
+      "bodyBBox": {
+        "minX": -8.5,
+        "minY": -7.5,
+        "maxX": 5.5,
+        "maxY": 9.5
+      },
+      "fullBBox": {
+        "minX": -20,
+        "minY": -7.5,
+        "maxX": 20,
+        "maxY": 9.5
+      },
+      "pins": [
+        {
+          "pinId": "e4",
+          "pinNumber": "1",
+          "pinName": "-",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 15,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e8",
+          "pinNumber": "2",
+          "pinName": "+",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 15,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "FB_600R": {
+    "name": "GZ1608D601TF",
+    "lcsc": "C1002",
+    "footprintName": "0603",
+    "symbolUuid": "12c48939f96d429b9864ed53bd99fcfe",
+    "footprintUuid": "369762e5ba6942f8b95f861c27425f7c",
+    "geom": {
+      "uuid": "12c48939f96d429b9864ed53bd99fcfe",
+      "bodyBBox": {
+        "minX": -17.399485289988565,
+        "minY": -4.859512194931049,
+        "maxX": 17.185445319907032,
+        "maxY": 0.45000740899298464
+      },
+      "fullBBox": {
+        "minX": -20,
+        "minY": -4.859512194931049,
+        "maxX": 20,
+        "maxY": 0.45000740899298464
+      },
+      "pins": [
+        {
+          "pinId": "e3",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 3,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e7",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 3,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "J_SPI_2X20": {
+    "name": "PZ254V-12-40P",
+    "lcsc": "C22465944",
+    "footprintName": "插件,P=2.54mm",
+    "symbolUuid": "082837a5670644e48545d3eabe7b17a1",
+    "footprintUuid": "df01047f70fd49e7bed663c65a24e386",
+    "geom": {
+      "uuid": "082837a5670644e48545d3eabe7b17a1",
+      "bodyBBox": {
+        "minX": -20,
+        "minY": -105,
+        "maxX": 20,
+        "maxY": 105
+      },
+      "fullBBox": {
+        "minX": -30,
+        "minY": -105,
+        "maxX": 30,
+        "maxY": 105
+      },
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -30,
+          "y": 95,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "40",
+          "pinName": "40",
+          "x": 30,
+          "y": -95,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "3",
+          "pinName": "3",
+          "x": -30,
+          "y": 85,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e17",
+          "pinNumber": "38",
+          "pinName": "38",
+          "x": 30,
+          "y": -85,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e21",
+          "pinNumber": "5",
+          "pinName": "5",
+          "x": -30,
+          "y": 75,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e25",
+          "pinNumber": "36",
+          "pinName": "36",
+          "x": 30,
+          "y": -75,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e29",
+          "pinNumber": "7",
+          "pinName": "7",
+          "x": -30,
+          "y": 65,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e33",
+          "pinNumber": "34",
+          "pinName": "34",
+          "x": 30,
+          "y": -65,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e37",
+          "pinNumber": "9",
+          "pinName": "9",
+          "x": -30,
+          "y": 55,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e41",
+          "pinNumber": "32",
+          "pinName": "32",
+          "x": 30,
+          "y": -55,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e45",
+          "pinNumber": "11",
+          "pinName": "11",
+          "x": -30,
+          "y": 45,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e49",
+          "pinNumber": "30",
+          "pinName": "30",
+          "x": 30,
+          "y": -45,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e53",
+          "pinNumber": "13",
+          "pinName": "13",
+          "x": -30,
+          "y": 35,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e57",
+          "pinNumber": "28",
+          "pinName": "28",
+          "x": 30,
+          "y": -35,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e61",
+          "pinNumber": "15",
+          "pinName": "15",
+          "x": -30,
+          "y": 25,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e65",
+          "pinNumber": "26",
+          "pinName": "26",
+          "x": 30,
+          "y": -25,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e69",
+          "pinNumber": "17",
+          "pinName": "17",
+          "x": -30,
+          "y": 15,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e73",
+          "pinNumber": "24",
+          "pinName": "24",
+          "x": 30,
+          "y": -15,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e77",
+          "pinNumber": "19",
+          "pinName": "19",
+          "x": -30,
+          "y": 5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e81",
+          "pinNumber": "22",
+          "pinName": "22",
+          "x": 30,
+          "y": -5,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e85",
+          "pinNumber": "21",
+          "pinName": "21",
+          "x": -30,
+          "y": -5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e89",
+          "pinNumber": "20",
+          "pinName": "20",
+          "x": 30,
+          "y": 5,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e93",
+          "pinNumber": "23",
+          "pinName": "23",
+          "x": -30,
+          "y": -15,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e97",
+          "pinNumber": "18",
+          "pinName": "18",
+          "x": 30,
+          "y": 15,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e101",
+          "pinNumber": "25",
+          "pinName": "25",
+          "x": -30,
+          "y": -25,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e105",
+          "pinNumber": "16",
+          "pinName": "16",
+          "x": 30,
+          "y": 25,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e109",
+          "pinNumber": "27",
+          "pinName": "27",
+          "x": -30,
+          "y": -35,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e113",
+          "pinNumber": "14",
+          "pinName": "14",
+          "x": 30,
+          "y": 35,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e117",
+          "pinNumber": "29",
+          "pinName": "29",
+          "x": -30,
+          "y": -45,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e121",
+          "pinNumber": "12",
+          "pinName": "12",
+          "x": 30,
+          "y": 45,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e125",
+          "pinNumber": "31",
+          "pinName": "31",
+          "x": -30,
+          "y": -55,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e129",
+          "pinNumber": "10",
+          "pinName": "10",
+          "x": 30,
+          "y": 55,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e133",
+          "pinNumber": "33",
+          "pinName": "33",
+          "x": -30,
+          "y": -65,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e137",
+          "pinNumber": "8",
+          "pinName": "8",
+          "x": 30,
+          "y": 65,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e141",
+          "pinNumber": "35",
+          "pinName": "35",
+          "x": -30,
+          "y": -75,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e145",
+          "pinNumber": "6",
+          "pinName": "6",
+          "x": 30,
+          "y": 75,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e149",
+          "pinNumber": "37",
+          "pinName": "37",
+          "x": -30,
+          "y": -85,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e153",
+          "pinNumber": "4",
+          "pinName": "4",
+          "x": 30,
+          "y": 85,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e157",
+          "pinNumber": "39",
+          "pinName": "39",
+          "x": -30,
+          "y": -95,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e161",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 30,
+          "y": 95,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "J_PWR_2P": {
+    "name": "KF128-2.54-2P",
+    "lcsc": "C474920",
+    "footprintName": "插件,P=2.54mm",
+    "symbolUuid": "bde66afba0954a278f781710b5859f2e",
+    "footprintUuid": "ab3a8331fde049e8bfd0925fa26864d8",
+    "geom": {
+      "uuid": "bde66afba0954a278f781710b5859f2e",
+      "bodyBBox": {
+        "minX": -10,
+        "minY": -15,
+        "maxX": 10,
+        "maxY": 15
+      },
+      "fullBBox": {
+        "minX": -20,
+        "minY": -15,
+        "maxX": 10,
+        "maxY": 15
+      },
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": -20,
+          "y": -5,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "J_BIAS_3P": {
+    "name": "PZ254V-11-03P",
+    "lcsc": "C2937625",
+    "footprintName": "插件,P=2.54mm",
+    "symbolUuid": "99c54fdd064b4a418408cbaadc979dc0",
+    "footprintUuid": "ae03d24f602c48fd89d4ef1ac9efc660",
+    "geom": {
+      "uuid": "99c54fdd064b4a418408cbaadc979dc0",
+      "bodyBBox": {
+        "minX": -10,
+        "minY": -20,
+        "maxX": 10,
+        "maxY": 20
+      },
+      "fullBBox": {
+        "minX": -20,
+        "minY": -20,
+        "maxX": 10,
+        "maxY": 20
+      },
+      "pins": [
+        {
+          "pinId": "e5",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e9",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e13",
+          "pinNumber": "3",
+          "pinName": "3",
+          "x": -20,
+          "y": -10,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "R_10M_0402": {
+    "name": "0402WGF1005TCE",
+    "lcsc": "C26082",
+    "footprintName": "0402",
+    "symbolUuid": "60134a66172c4de5a250a5f424f3ee39",
+    "footprintUuid": "df9dfd54cabd403f88cae9927dcd418d",
+    "geom": {
+      "uuid": "60134a66172c4de5a250a5f424f3ee39",
+      "bodyBBox": {
+        "minX": -10,
+        "minY": -4,
+        "maxX": 10,
+        "maxY": 4
+      },
+      "fullBBox": {
+        "minX": -20,
+        "minY": -4,
+        "maxX": 20,
+        "maxY": 4
+      },
+      "pins": [
+        {
+          "pinId": "e3",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 20,
+          "y": 0,
+          "rotation": 0,
+          "side": "right",
+          "length": 10,
+          "direction": "IN"
+        },
+        {
+          "pinId": "e7",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": -20,
+          "y": 0,
+          "rotation": 180,
+          "side": "left",
+          "length": 10,
+          "direction": "IN"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  },
+  "C_1P5_C0G_0402": {
+    "name": "CC0402BRNPO9BN1R5",
+    "lcsc": "C282238",
+    "footprintName": "0402",
+    "symbolUuid": "264403ab22204a67829810e7faf0116f",
+    "footprintUuid": "14a08379d3874582bdd84020bde81eba",
+    "geom": {
+      "uuid": "264403ab22204a67829810e7faf0116f",
+      "bodyBBox": {
+        "minX": -8.5,
+        "minY": -10.5,
+        "maxX": 8.5,
+        "maxY": 10.5
+      },
+      "fullBBox": {
+        "minX": -8.5,
+        "minY": -20,
+        "maxX": 8.5,
+        "maxY": 20
+      },
+      "pins": [
+        {
+          "pinId": "e4",
+          "pinNumber": "1",
+          "pinName": "1",
+          "x": 0,
+          "y": -20,
+          "rotation": 270,
+          "side": "bottom",
+          "length": 10,
+          "direction": "Undefined"
+        },
+        {
+          "pinId": "e10",
+          "pinNumber": "2",
+          "pinName": "2",
+          "x": 0,
+          "y": 20,
+          "rotation": 90,
+          "side": "top",
+          "length": 10,
+          "direction": "Undefined"
+        }
+      ],
+      "textAnchors": []
+    },
+    "subParts": {}
+  }
+}
