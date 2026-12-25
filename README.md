@@ -66,7 +66,7 @@ pd64-easyeda-agent/
 | :--- | :--- | :--- | :--- | :--- |
 | **SCH-SYNC** | 多页原理图器件与连线完整性 | 486 器件、0 报错、网表 100% 同步至 PCB | **6 页原理图、486/486 器件、1,386 引脚连线、0 错误**；PCB `Netlist Error = 0` | **PASS** |
 | **MECH-COMP** | 机械与主控接口 1:1 兼容 | `116×116 mm` 6 层板、4×M6 NPTH 孔、8×8 `4 mm` 光阵、`J_SPI` 2×20 底置 | 板框、4×M6 孔 `(8,8)/(108,8)/(8,108)/(108,108)`、8×8 `SFH2704` 居中 `(58,58)`、`J_SPI` 位于 `(58,15.5)` 全部精确落位 | **PASS** |
-| **GATE-DRC** | 布线与间距 DRC 检查 | 0 间距冲突 / 完整连通 | **486 器件 / 1,431 焊盘 / 5106 铜线 / 541 过孔 / 1 飞线 / 9 块实心铺铜(含5块LDO散热铜)**；DRC: `Clearance Error=2, Connection Error=2, Netlist Error=1` | **CHECK** |
+| **GATE-DRC** | 布线与间距 DRC 检查 | 0 间距冲突 / 完整连通 | **486 器件 / 1,431 焊盘 / 5106 铜线 / 541 过孔 / 1 飞线 / 0 块实心铺铜 / 重建 0 块**；DRC: `Clearance Error=2, Connection Error=2, Netlist Error=1` | **CHECK** |
 | **GATE-PAD-CLR** | 跨位号同网络焊盘防桥连（`easyeda-api-skill#29`） | 跨位号同网络铜间距 $> 0$ | `violation_count = 0` | **PASS** |
 | **GATE-ANGLE-01** | 走线折角规范（禁用 90°/锐角） | 0 处 90°/锐角违规 | `violation_count = 644`（`GATE-PAD-CLR`: `violation_count = 0`） | **CHECK** |
 

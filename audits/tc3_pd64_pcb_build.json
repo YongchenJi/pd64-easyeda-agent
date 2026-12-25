@@ -1,11 +1,20 @@
 {
   "layoutMode": "analog_tight_4x4_routed_poured_thermal_star",
   "added": {
+    "tabPcb": "580ec89a5cf8ed7b@bb04aace9ec64b5a8f8ceba3a80793b3",
     "deletedOldPours": 4,
     "poursCreated": 0,
     "starLines": 0,
     "starVias": 0,
-    "agndVias": 0
+    "agndVias": 0,
+    "errors": [
+      "Error: Cannot read properties of null (reading 'primitiveId')",
+      "Error: Cannot read properties of null (reading 'primitiveId')",
+      "Error: Cannot read properties of null (reading 'primitiveId')",
+      "Error: Cannot read properties of null (reading 'primitiveId')",
+      "Error: Cannot read properties of null (reading 'primitiveId')",
+      "Error: Cannot read properties of null (reading 'primitiveId')"
+    ]
   },
   "rebuild": {
     "rebuiltCount": 0,

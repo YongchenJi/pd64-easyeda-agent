@@ -41,7 +41,7 @@
                       "type": "ClearanceError"
                     },
                     "errData": {
-                      "globalIndex": "err4",
+                      "globalIndex": "err9",
                       "position": {
                         "x": 149.1777488687029,
                         "y": 203.69138449501085
@@ -66,7 +66,7 @@
                     "432d62dbef5f6398",
                     "baee1a4471254686"
                   ],
-                  "globalIndex": "err4",
+                  "globalIndex": "err9",
                   "pos": {
                     "x": 149.1777488687029,
                     "y": 203.69138449501085
@@ -98,7 +98,7 @@
                       "type": "ClearanceError"
                     },
                     "errData": {
-                      "globalIndex": "err5",
+                      "globalIndex": "err10",
                       "position": {
                         "x": 149.1777488687029,
                         "y": 203.69138449501085
@@ -123,7 +123,7 @@
                     "9f67b0e66aa65d34",
                     "baee1a4471254686"
                   ],
-                  "globalIndex": "err5",
+                  "globalIndex": "err10",
                   "pos": {
                     "x": 149.1777488687029,
                     "y": 203.69138449501085
@@ -172,7 +172,7 @@
                       "type": "ConnectError"
                     },
                     "errData": {
-                      "globalIndex": "err7",
+                      "globalIndex": "err12",
                       "position": {
                         "x": 195.146,
                         "y": 104.33099999999999
@@ -192,7 +192,7 @@
                   "objs": [
                     "7e888f7d646327f9e13"
                   ],
-                  "globalIndex": "err7",
+                  "globalIndex": "err12",
                   "pos": {
                     "x": 195.146,
                     "y": 104.33099999999999
@@ -217,7 +217,7 @@
                       "type": "ConnectError"
                     },
                     "errData": {
-                      "globalIndex": "err8",
+                      "globalIndex": "err13",
                       "position": {
                         "x": 198.819,
                         "y": 132.323
@@ -237,7 +237,7 @@
                   "objs": [
                     "49a3209ed769f00ee52"
                   ],
-                  "globalIndex": "err8",
+                  "globalIndex": "err13",
                   "pos": {
                     "x": 198.819,
                     "y": 132.323
@@ -279,13 +279,13 @@
                     "suffix": ""
                   },
                   "objs": [
-                    "err6"
+                    "err11"
                   ],
                   "explanation": {
                     "str": "PCB and schematic netlist does not match. You can click on the rule name \"Import Changes\" to view the difference.",
                     "param": {}
                   },
-                  "globalIndex": "err6",
+                  "globalIndex": "err11",
                   "parentId": "DRCTab|_|Errors|_|Netlist Error|_|Netlist Error"
                 }
               ],

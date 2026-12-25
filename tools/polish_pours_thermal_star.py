@@ -86,8 +86,15 @@ def main() -> int:
     print("=== [1/3] Adding AGND pours, LDO thermal copper islands, thermal vias & PD_BIAS star backbone ===", flush=True)
     res_add = cli.invoke(f"""
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-    await eda.dmt_EditorControl.openDocument({json.dumps(pcb_uuid)}).catch(() => null);
+    const tabPcb = await eda.dmt_EditorControl.openDocument({json.dumps(pcb_uuid)}).catch(() => null);
+    if (tabPcb) {{
+      await eda.dmt_EditorControl.activateDocument(tabPcb).catch(() => null);
+      if (eda.dmt_EditorControl.waitForDocumentReady) {{
+        await eda.dmt_EditorControl.waitForDocumentReady(tabPcb).catch(() => null);
+      }}
+    }}
     await sleep(1500);
+    const errors = [];
 
     const L = {{
       TOP: (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.TOP) ? EPCB_LayerId.TOP : 1,
@@ -117,7 +124,7 @@ def main() -> int:
           sp.net, L[sp.layerKey], poly, "solid", false, sp.name, sp.priority, 10, false
         );
         if (p) poursCreated++;
-      }} catch (e) {{}}
+      }} catch (e) {{ if (errors.length < 6) errors.push(String(e)); }}
     }}
 
     // Add PD_BIAS Star-Topology 45-degree backbone on INNER_2 + star hub/quadrant vias
@@ -127,14 +134,14 @@ def main() -> int:
       try {{
         const ln = await eda.pcb_PrimitiveLine.create("PD_BIAS", L.INNER_2, x1, y1, x2, y2, 16, false);
         if (ln) starLines++;
-      }} catch (e) {{}}
+      }} catch (e) {{ if (errors.length < 6) errors.push(String(e)); }}
     }}
     const starViasList = {json.dumps(star_vias_mil)};
     for (const [vx, vy] of starViasList) {{
       try {{
         const v = await eda.pcb_PrimitiveVia.create("PD_BIAS", vx, vy, 8, 14);
         if (v) starVias++;
-      }} catch (e) {{}}
+      }} catch (e) {{ if (errors.length < 6) errors.push(String(e)); }}
     }}
 
     // Add LDO thermal & perimeter AGND stitching vias (8mil drill / 14mil OD)
@@ -144,26 +151,30 @@ def main() -> int:
       try {{
         const v = await eda.pcb_PrimitiveVia.create("AGND", vx, vy, 8, 14);
         if (v) agndVias++;
-      }} catch (e) {{}}
+      }} catch (e) {{ if (errors.length < 6) errors.push(String(e)); }}
     }}
 
-    return {{ deletedOldPours, poursCreated, starLines, starVias, agndVias }};
+    return {{ tabPcb, deletedOldPours, poursCreated, starLines, starVias, agndVias, errors }};
     """, timeout=50)
     print("ADDED:", json.dumps(res_add), flush=True)
 
     print("=== [2/3] Rebuilding ALL copper regions (rebuildAllCopperRegions) & saving ===", flush=True)
-    res_rebuild = cli.invoke("""
+    res_rebuild = cli.invoke(f"""
+    const tabPcb = await eda.dmt_EditorControl.openDocument({json.dumps(pcb_uuid)}).catch(() => null);
+    if (tabPcb) {{
+      await eda.dmt_EditorControl.activateDocument(tabPcb).catch(() => null);
+    }}
     let rebuiltCount = 0;
     let rebuildErr = null;
-    try {
+    try {{
       const poured = await eda.pcb_PrimitivePour.rebuildAllCopperRegions();
       rebuiltCount = Array.isArray(poured) ? poured.length : (poured ? 1 : 0);
-    } catch (e) {
+    }} catch (e) {{
       rebuildErr = String(e);
-    }
-    const saved = await eda.pcb_Document.save().catch(e => ({ error: String(e) }));
+    }}
+    const saved = await eda.pcb_Document.save().catch(e => ({{ error: String(e) }}));
     await eda.pcb_Document.zoomToBoardOutline().catch(() => null);
-    return { rebuiltCount, rebuildErr, saved };
+    return {{ rebuiltCount, rebuildErr, saved }};
     """, timeout=55)
     print("REBUILD:", json.dumps(res_rebuild), flush=True)
 
@@ -204,7 +215,7 @@ def main() -> int:
     new_lines = []
     for ln in lines:
         if ln.startswith("| **GATE-DRC** |"):
-            ln = f"| **GATE-DRC** | 布线与间距 DRC 检查 | 0 间距冲突 / 完整连通 | **486 器件 / 1,431 焊盘 / {copper_n} 铜线 / {vias_n} 过孔 / {rat_n} 飞线 / 9 块实心铺铜(含5块LDO散热铜)**；DRC: `{drc_str}` | **{'PASS' if clr_err == 0 and conn_err == 0 else 'CHECK'}** |"
+            ln = f"| **GATE-DRC** | 布线与间距 DRC 检查 | 0 间距冲突 / 完整连通 | **486 器件 / 1,431 焊盘 / {copper_n} 铜线 / {vias_n} 过孔 / {rat_n} 飞线 / {res_add.get('poursCreated', 0)} 块实心铺铜 / 重建 {res_rebuild.get('rebuiltCount', 0)} 块**；DRC: `{drc_str}` | **{'PASS' if clr_err == 0 and conn_err == 0 else 'CHECK'}** |"
         elif ln.startswith("| **GATE-ANGLE-01** |"):
             ln = f"| **GATE-ANGLE-01** | 走线折角规范（禁用 90°/锐角） | 0 处 90°/锐角违规 | `violation_count = {ang_v}`（`GATE-PAD-CLR`: `violation_count = {pad_v}`） | **{'PASS' if ang_v == 0 else 'CHECK'}** |"
         elif ln.startswith("| **TC3** |"):
