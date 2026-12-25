@@ -125,7 +125,7 @@ def main() -> int:
     //    - VDD_TIA_2V80 & VSS_TIA_N2V10: hub at LDO output centroid -> 45-deg trunks to 4 quadrant TIA hubs (INNER_4, 20mil)
     const starStats = {{}};
     const starDefs = [
-      {{ net: "VREF_2V5", layer: L.INNER_2, width: 16, mode: "all_pads" }},
+      {{ net: "VREF_2V50", layer: L.INNER_2, width: 16, mode: "all_pads" }},
       {{ net: "PD_BIAS", layer: L.INNER_2, width: 14, mode: "quad_hub" }},
       {{ net: "VDD_TIA_2V80", layer: L.INNER_4, width: 20, mode: "quad_hub" }},
       {{ net: "VSS_TIA_N2V10", layer: L.INNER_4, width: 20, mode: "quad_hub" }},
