@@ -7,15 +7,19 @@
   "counts": {
     "components": 486,
     "pads": 1431,
-    "copperLines": 0,
-    "vias": 0,
-    "ratlines": 200,
+    "copperLines": 5586,
+    "vias": 586,
+    "ratlines": 8,
     "activeICsAndConns": 43
   },
   "drcSummary": [
     {
+      "name": "Clearance Error",
+      "count": 1
+    },
+    {
       "name": "Connection Error",
-      "count": 1384
+      "count": 14
     }
   ],
   "gatePadClr": {
@@ -26,8 +30,114 @@
     "violations_sample": []
   },
   "gateAngle01": {
-    "pass": true,
-    "violation_count": 0,
-    "violations_sample": []
+    "pass": false,
+    "violation_count": 633,
+    "violations_sample": [
+      {
+        "net": "TIA_OUT_63",
+        "layer": 2,
+        "x": 3457,
+        "y": 1654,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "TIA_OUT_63",
+        "layer": 2,
+        "x": 3457,
+        "y": 1654,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "V_BIAS_MID",
+        "layer": 2,
+        "x": 2152,
+        "y": 1656,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "V_BIAS_MID",
+        "layer": 2,
+        "x": 1837,
+        "y": 1656,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "V_BIAS_MID",
+        "layer": 2,
+        "x": 1837,
+        "y": 1656,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "SUM_CH27",
+        "layer": 2,
+        "x": 3388,
+        "y": 2780,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "SUM_CH27",
+        "layer": 2,
+        "x": 3388,
+        "y": 2780,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "PD_BIAS",
+        "layer": 1,
+        "x": 1997,
+        "y": 2390,
+        "angle_deg": 45.0
+      },
+      {
+        "net": "PD_BIAS",
+        "layer": 1,
+        "x": 2750,
+        "y": 2804,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "VDD_TIA_2V80",
+        "layer": 2,
+        "x": 2126,
+        "y": 1851,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "PD_BIAS",
+        "layer": 1,
+        "x": 2156,
+        "y": 2075,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "PD_BIAS",
+        "layer": 1,
+        "x": 2156,
+        "y": 2075,
+        "angle_deg": 45.0
+      },
+      {
+        "net": "MUX_IN_49",
+        "layer": 17,
+        "x": 3171,
+        "y": 1863,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "MUX_IN_49",
+        "layer": 17,
+        "x": 3171,
+        "y": 1863,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "MUX_A0",
+        "layer": 1,
+        "x": 3057,
+        "y": 2029,
+        "angle_deg": 90.0
+      }
+    ]
   }
 }

@@ -1,0 +1,47 @@
+* PD64_Rev4.1 Pre-Tapeout Sign-Off - Test 1A: AD8608 Loop-Gain Phase Margin (CF = 1.4 / 1.5 / 1.6 pF)
+* Rails: AD8608 +2.80V / -2.49V, OPA320 +2.74V / 0V, V_BIAS_MID = +49.04 mV
+* TIA: C_PD=10pF, C_CM=8.8pF (to GND), C_DIFF=2.6pF (diff), RF=20Meg, CF=1.4/1.5/1.6pF, RISO=100R
+* Load: TMUX1208x2 (RON=12R nominal, C_mux_tot=168pF), R_PD_MUX=1Meg, OPAx320-Q1 -> 68R / 4.7nF
+
+.lib "/Users/yongchenji/Library/Application Support/LTspice/lib/sub/ADI.lib"
+.lib "/Users/yongchenji/Library/Application Support/LTspice/lib/sub/OPAx320.lib"
+
+.step param CF list 1.4p 1.5p 1.6p
+
+V_VDD_TIA vp_tia 0 2.80
+V_VSS_TIA vn_tia 0 -2.49
+V_VDD_OPA vp_opa 0 2.74
+V_BIAS    vbias  0 49.04m
+
+* Summing node parasitics: PD + explicit AD8608 datasheet input capacitances
+C_pd    inn vbias 10p
+C_cm    inn 0     8.8p
+C_diff  inn vbias 2.6p
+R_sh    inn vbias 5G
+
+* Feedback network (loop break between loaded tia_out and high-Z fb_ret)
+R_f     inn fb_ret 20Meg
+C_f     inn fb_ret {CF}
+X_u1    vbias inn vp_tia vn_tia tia_out AD8608
+
+* Loop-gain voltage injection: T(s) = -V(tia_out) / V(fb_ret)
+V_probe fb_ret tia_out DC 0 AC 1
+
+* Physical output load when channel is selected on 2x TMUX1208 16:1 MUX
+R_iso    tia_out n_iso 100
+R_mux    n_iso   mux   12
+C_mux    mux     0     168p
+R_pd_mux mux     0     1Meg
+X_buf    mux     buf   vp_opa 0 buf OPAx320-Q1
+R_adc    buf     v_adc 68
+C_adc    v_adc   0     4.7n
+
+.ac dec 200 10 50Meg
+.options meascplxfmt=cartesian
+
+.meas ac f_ugb      WHEN mag(-V(tia_out)/V(fb_ret))=1 FALL=1
+.meas ac ph_at_ugb  FIND ph(-V(tia_out)/V(fb_ret)) AT=f_ugb
+.meas ac pm_deg     PARAM 180+ph_at_ugb
+.meas ac t_dc_mag   FIND mag(-V(tia_out)/V(fb_ret)) AT=10
+
+.end

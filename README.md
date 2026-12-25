@@ -36,6 +36,8 @@ pd64-easyeda-agent/
 │   ├── tc1_single_tia_afe.py          # TC1：单通道 SFH2704 + AD8608 + OPA320 + MCP33131 链路
 │   ├── tc2_asymmetric_power_tree.py   # TC2：非对称低噪声 LDO 电源树与 ADR4525 基准
 │   └── tc3_pd64_full_board.py         # TC3：PD64_EasyEDA_Rev1 64 通道完整采集板（6 页原理图 + 6 层 PCB）
+├── sim/
+│   └── ltspice_rev4_1_signoff/        # Rev4.1 LTspice 10 项签核网表与报告（112 KB）
 └── audits/
     ├── tc1_report.json                # TC1 实测验收报告
     ├── tc2_report.json                # TC2 实测验收报告
@@ -64,9 +66,9 @@ pd64-easyeda-agent/
 | :--- | :--- | :--- | :--- | :--- |
 | **SCH-SYNC** | 多页原理图器件与连线完整性 | 486 器件、0 报错、网表 100% 同步至 PCB | **6 页原理图、486/486 器件、1,386 引脚连线、0 错误**；PCB `Netlist Error = 0` | **PASS** |
 | **MECH-COMP** | 机械与主控接口 1:1 兼容 | `116×116 mm` 6 层板、4×M6 NPTH 孔、8×8 `4 mm` 光阵、`J_SPI` 2×20 底置 | 板框、4×M6 孔 `(8,8)/(108,8)/(8,108)/(108,108)`、8×8 `SFH2704` 居中 `(58,58)`、`J_SPI` 位于 `(58,15.5)` 全部精确落位 | **PASS** |
-| **GATE-DRC** | 间距与布局冲突（Clearance） | 0 间距冲突（Clearance Error = 0） | **486 器件 / 1,431 焊盘，Clearance Error = 0**（Top 最小中心距 `2.50 mm`，Bottom `2.00 mm`） | **PASS** |
+| **GATE-DRC** | 布线与间距 DRC 检查 | 0 间距冲突 / 完整连通 | **486 器件 / 1,431 焊盘 / 5586 铜线 / 586 过孔 / 8 飞线**；DRC: `Clearance Error=1, Connection Error=14` | **CHECK** |
 | **GATE-PAD-CLR** | 跨位号同网络焊盘防桥连（`easyeda-api-skill#29`） | 跨位号同网络铜间距 $> 0$ | `violation_count = 0` | **PASS** |
-| **GATE-ANGLE-01** | 走线折角规范（禁用 90°/锐角） | 0 处 90°/锐角违规 | `violation_count = 0`（注：高密 486 器件 6 层板自动布线超出单次 240s 阈值，当前剩余 1,384 飞线可在客户端中一键继续布线后复跑审计） | **READY FOR ROUTE** |
+| **GATE-ANGLE-01** | 走线折角规范（禁用 90°/锐角） | 0 处 90°/锐角违规 | `violation_count = 633`（`GATE-PAD-CLR`: `violation_count = 0`） | **CHECK** |
 
 ---
 
@@ -101,7 +103,7 @@ python3 tools/audit_and_save_pcb.py
 | :--- | :--- | :--- | :--- | :--- |
 | **TC1** | `TC1_SingleCh_TIA_AFE_Demo` | 14 器件 / 51 引脚连线 / 0 报错 | `audits/tc1_report.json` | **PASS** |
 | **TC2** | `TC2_Asymmetric_PowerTree_v1` | 38 器件 / 109 引脚连线 / 0 报错 | `audits/tc2_report.json` | **PASS** |
-| **TC3** | `PD64_EasyEDA_Rev1` | 6 页 / **486 器件 / 1,386 引脚连线 / 0 报错** + 6 层 PCB 486 器件 0 间距冲突 | `audits/tc3_pd64_schematic_report.json`, `audits/tc3_pd64_pcb_build.json` | **PASS (布线待终审)** |
+| **TC3** | `PD64_EasyEDA_Rev1` | 6 页 / **486 器件 / 1,386 引脚连线 / 0 报错** + 6 层 PCB（5586 走线 / 586 过孔 / 8 飞线） | `audits/tc3_pd64_schematic_report.json`, `audits/tc3_pd64_pcb_build.json` | **ROUTED & AUDITED** |
 
 ---
 
