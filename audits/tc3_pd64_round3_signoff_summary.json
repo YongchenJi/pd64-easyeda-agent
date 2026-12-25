@@ -1,0 +1,279 @@
+{
+  "board": "PD64_EasyEDA_Rev1",
+  "revision_stage": "Round-3 Weak-Light TIA 14-Gate Closure & Multi-Physics Signoff",
+  "baseline_provenance": {
+    "kicad_rev4_1_hardware_baseline": {
+      "report": "docs/baseline/PD64_Rev4_1_Hardware_Acceptance_Report.md",
+      "tool": "KiCad + AI Agent (fabricated & bench-measured on Artix-7 FPGA)",
+      "dark_noise_median_parms": 8.57,
+      "dark_noise_median_lsb": 4.49,
+      "dark_noise_2frame_avg_parms": 6.13,
+      "weak_pulse_resolved_pa": 31.5,
+      "weak_pulse_period_us": 500.0,
+      "tia_step_tau_us": "33-36",
+      "spi_50cm_200ksps_drop_frames": 0
+    },
+    "easyeda_rev1_reproduction_status": "Autonomous JLCEDA Pro v4.1.126 CLI reproduction generated parametrically from live EasyEDA PCB pads (zero coordinate copying from KiCad). Aligned on TIA parasitic geometry, 14-gate audit, independent 9-gate route audit, KiPI DC/AC FEM, and FYTA 6L thermal FEM; physical board dark-noise measurement awaits fabrication and bench test."
+  },
+  "tia_weak_light_evolution": {
+    "round2_before": {
+      "sum_ch_median_mm": 20.5,
+      "sum_ch_max_mm": 39.37,
+      "sum_ch_via_eq_1": "14/64",
+      "sum_ch_inner_layers": "50/64",
+      "v_bias_mid_guard_ics": "0/16",
+      "keepouts_bcu_in1": "0 / 0",
+      "easyeda_14gate_score": "11/14"
+    },
+    "round3_after": {
+      "sum_ch_min_mm": 5.76,
+      "sum_ch_median_mm": 10.89,
+      "sum_ch_max_mm": 16.18,
+      "sum_ch_via_eq_1": "64/64",
+      "sum_ch_inner_layers": "0/64",
+      "v_bias_mid_center_star_ics": "16/16",
+      "v_bias_mid_4_radial_ics": "16/16",
+      "v_bias_mid_guard_ics": "16/16",
+      "keepouts_bcu_in1": "64 / 64",
+      "keepouts_channels_covered": "64/64 B.Cu, 64/64 In1.Cu",
+      "easyeda_14gate_score": "14/14"
+    }
+  },
+  "easyeda_14gate_audit": {
+    "schema_version": "easyeda-pcb-audit/3.0-14gates-tia",
+    "all_pass": true,
+    "gates_passed": 14,
+    "gates_total": 14,
+    "saved": true,
+    "reloaded": true,
+    "drc_errors": 0,
+    "ratlines": 0,
+    "counts": {
+      "components": 486,
+      "pads": 1431,
+      "componentPads": 1427,
+      "copperLines": 3908,
+      "vias": 588,
+      "pours": 9,
+      "regions": 128,
+      "ratlines": 0,
+      "activeICsAndConns": 45,
+      "pin1SilkDots": 45
+    },
+    "min_pad_clearance_mm": 0.4623,
+    "angle_01_violations": 0,
+    "loop_01_violations": 0,
+    "plane_01_violations": 0,
+    "pwrvia_01_decaps_le_1p5mm": 69,
+    "pwrvia_01_errors": 0,
+    "via_01_errors": 0,
+    "via_01_warns": 4,
+    "detour_01_max_ratio": 1.82,
+    "pin1_dots": "45/45"
+  },
+  "independent_route_audit_9gates": {
+    "round1": {
+      "errors": 458,
+      "warnings": 96,
+      "gate_counts": {
+        "LOOP-01": {
+          "ERROR": 211,
+          "WARN": 0
+        },
+        "ANGLE-01": {
+          "ERROR": 136,
+          "WARN": 3
+        },
+        "DETOUR-01": {
+          "ERROR": 4,
+          "WARN": 0
+        },
+        "PLANE-01": {
+          "ERROR": 26,
+          "WARN": 0
+        },
+        "BROADSIDE-01": {
+          "ERROR": 0,
+          "WARN": 2
+        },
+        "VIA-01": {
+          "ERROR": 55,
+          "WARN": 82
+        },
+        "PWRVIA-01": {
+          "ERROR": 26,
+          "WARN": 9
+        }
+      }
+    },
+    "round2": {
+      "errors": 0,
+      "warnings": 15,
+      "gate_counts": {
+        "BROADSIDE-01": {
+          "ERROR": 0,
+          "WARN": 2
+        },
+        "VIA-01": {
+          "ERROR": 0,
+          "WARN": 13
+        }
+      },
+      "verdict": "PASS"
+    },
+    "round3": {
+      "errors": 0,
+      "warnings": 11,
+      "gate_counts": {
+        "BROADSIDE-01": {
+          "ERROR": 0,
+          "WARN": 7
+        },
+        "VIA-01": {
+          "ERROR": 0,
+          "WARN": 4
+        }
+      },
+      "zones_modeled": "9 solid copper pours + 128 NO_POURS keepouts (137 KiCad zones)",
+      "verdict": "PASS"
+    }
+  },
+  "independent_release_audit": {
+    "tool": "audit_release.py --layers 6 fab/",
+    "files": 26,
+    "errors": 0,
+    "warnings": 0
+  },
+  "independent_kipi_dc_ir_drop": {
+    "loads_passed": "60/60",
+    "vrms_checked": 8,
+    "rails": {
+      "VDD_TIA_2V80": {
+        "r1_worst_drop_mv": 5.706,
+        "r2_worst_drop_mv": 6.543,
+        "r3_worst_drop_mv": 18.543,
+        "r3_worst_load": "U_TIA_Q1_1_VP",
+        "r3_worst_v_supply": 2.781457,
+        "nominal_v": 2.8
+      },
+      "VSS_TIA_N2V10": {
+        "r1_worst_drop_mv": 5.294,
+        "r2_worst_drop_mv": 5.367,
+        "r3_worst_drop_mv": 14.867,
+        "r3_worst_load": "U_TIA_Q2_2_VN",
+        "r3_worst_v_supply": -2.085133,
+        "nominal_v": -2.1
+      },
+      "VDD_BUF_2V74": {
+        "r1_worst_drop_mv": 2.331,
+        "r2_worst_drop_mv": 2.342,
+        "r3_worst_drop_mv": 2.342,
+        "r3_worst_load": "U_BUF_Q4_VDD",
+        "r3_worst_v_supply": 2.737658,
+        "nominal_v": 2.74
+      },
+      "VDD_3V3_ADC": {
+        "r1_worst_drop_mv": 9.03,
+        "r2_worst_drop_mv": 8.984,
+        "r3_worst_drop_mv": 8.982,
+        "r3_worst_load": "U_MUX4A_VDD",
+        "r3_worst_v_supply": 3.291018,
+        "nominal_v": 3.3
+      },
+      "VDD_1V8_ADC": {
+        "r1_worst_drop_mv": 0.96,
+        "r2_worst_drop_mv": 0.955,
+        "r3_worst_drop_mv": 0.955,
+        "r3_worst_load": "U_ADC3_AVDD",
+        "r3_worst_v_supply": 1.799045,
+        "nominal_v": 1.8
+      },
+      "VREF_2V50": {
+        "r1_worst_drop_mv": 0.058,
+        "r2_worst_drop_mv": 0.059,
+        "r3_worst_drop_mv": 0.059,
+        "r3_worst_load": "U_ADC1_VREF",
+        "r3_worst_v_supply": 2.499941,
+        "nominal_v": 2.5
+      }
+    }
+  },
+  "independent_fyta_6l_thermal_fem_25c": {
+    "t_max_r1_c": 33.68,
+    "t_max_r2_c": 33.07,
+    "t_max_r3_c": 33.7,
+    "total_power_w": 0.8806999999999999,
+    "parts": {
+      "U_LDO_N": {
+        "power_w": 0.201,
+        "t_board_r1_c": 33.52,
+        "t_board_r2_c": 32.96,
+        "t_board_r3_c": 0.0,
+        "via_heat_r1_mw": 0.0,
+        "via_heat_r2_mw": 64.78,
+        "via_heat_r3_mw": 66.16,
+        "via_share_r3_pct": 32.9
+      },
+      "U_LDO_P": {
+        "power_w": 0.154,
+        "t_board_r1_c": 33.33,
+        "t_board_r2_c": 32.63,
+        "t_board_r3_c": 0.0,
+        "via_heat_r1_mw": 0.0,
+        "via_heat_r2_mw": 60.4,
+        "via_heat_r3_mw": 67.01,
+        "via_share_r3_pct": 43.5
+      },
+      "U_BIAS": {
+        "power_w": 0.005,
+        "t_board_r1_c": 30.62,
+        "t_board_r2_c": 30.58,
+        "t_board_r3_c": 0.0,
+        "via_heat_r1_mw": 0.0,
+        "via_heat_r2_mw": 0.0,
+        "via_heat_r3_mw": 0.04,
+        "via_share_r3_pct": 0.8
+      },
+      "U_LDO_3V3": {
+        "power_w": 0.04,
+        "t_board_r1_c": 30.64,
+        "t_board_r2_c": 30.44,
+        "t_board_r3_c": 0.0,
+        "via_heat_r1_mw": 0.0,
+        "via_heat_r2_mw": 6.56,
+        "via_heat_r3_mw": 8.1,
+        "via_share_r3_pct": 20.2
+      },
+      "U_LDO_4V0": {
+        "power_w": 0.025,
+        "t_board_r1_c": 30.42,
+        "t_board_r2_c": 30.26,
+        "t_board_r3_c": 0.0,
+        "via_heat_r1_mw": 0.0,
+        "via_heat_r2_mw": 9.59,
+        "via_heat_r3_mw": 10.44,
+        "via_share_r3_pct": 41.8
+      },
+      "U_REF": {
+        "power_w": 0.0055,
+        "t_board_r1_c": 29.93,
+        "t_board_r2_c": 29.91,
+        "t_board_r3_c": 0.0,
+        "via_heat_r1_mw": 0.0,
+        "via_heat_r2_mw": 0.0,
+        "via_heat_r3_mw": 0.0,
+        "via_share_r3_pct": 0.0
+      },
+      "U_LDO_1V8": {
+        "power_w": 0.0072,
+        "t_board_r1_c": 27.76,
+        "t_board_r2_c": 27.74,
+        "t_board_r3_c": 0.0,
+        "via_heat_r1_mw": 0.0,
+        "via_heat_r2_mw": 1.3,
+        "via_heat_r3_mw": 1.57,
+        "via_share_r3_pct": 21.8
+      }
+    }
+  }
+}
