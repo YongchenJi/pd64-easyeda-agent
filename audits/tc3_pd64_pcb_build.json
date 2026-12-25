@@ -1,25 +1,37 @@
 {
-  "layoutMode": "analog_tight_4x4_pin_hugging",
-  "movedComponents": 486,
-  "clean": {
-    "deletedLines": 5586,
-    "deletedVias": 586
+  "layoutMode": "analog_tight_4x4_routed_poured_thermal_star",
+  "added": {
+    "deletedOldPours": 4,
+    "poursCreated": 0,
+    "starLines": 0,
+    "starVias": 0,
+    "agndVias": 0
   },
-  "save": {
-    "saved": true
+  "rebuild": {
+    "rebuiltCount": 0,
+    "rebuildErr": "SYS_ApiError: 当前文档未激活或没有编辑权限，内电层未重建",
+    "saved": false
   },
   "counts": {
     "components": 486,
     "pads": 1431,
-    "copperLines": 0,
-    "vias": 0,
-    "ratlines": 200,
+    "copperLines": 5106,
+    "vias": 541,
+    "ratlines": 1,
     "activeICsAndConns": 43
   },
   "drcSummary": [
     {
+      "name": "Clearance Error",
+      "count": 2
+    },
+    {
       "name": "Connection Error",
-      "count": 1384
+      "count": 2
+    },
+    {
+      "name": "Netlist Error",
+      "count": 1
     }
   ],
   "gatePadClr": {
@@ -30,8 +42,114 @@
     "violations_sample": []
   },
   "gateAngle01": {
-    "pass": true,
-    "violation_count": 0,
-    "violations_sample": []
+    "pass": false,
+    "violation_count": 644,
+    "violations_sample": [
+      {
+        "net": "VDD_TIA_2V80",
+        "layer": 2,
+        "x": 3184,
+        "y": 2249,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "VDD_TIA_2V80",
+        "layer": 2,
+        "x": 3184,
+        "y": 2249,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "V_BIAS_MID",
+        "layer": 2,
+        "x": 3203,
+        "y": 2093,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "AGND",
+        "layer": 15,
+        "x": 1287,
+        "y": 1145,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "TIA_OUT_19",
+        "layer": 2,
+        "x": 2808,
+        "y": 2940,
+        "angle_deg": 45.0
+      },
+      {
+        "net": "TIA_OUT_19",
+        "layer": 2,
+        "x": 2808,
+        "y": 2940,
+        "angle_deg": 0.0
+      },
+      {
+        "net": "TIA_OUT_19",
+        "layer": 2,
+        "x": 2808,
+        "y": 2940,
+        "angle_deg": 45.0
+      },
+      {
+        "net": "TIA_OUT_19",
+        "layer": 2,
+        "x": 2808,
+        "y": 2940,
+        "angle_deg": 45.0
+      },
+      {
+        "net": "SUM_CH06",
+        "layer": 2,
+        "x": 1865,
+        "y": 3010,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "AGND",
+        "layer": 1,
+        "x": 3484,
+        "y": 1513,
+        "angle_deg": 45.0
+      },
+      {
+        "net": "PD_BIAS",
+        "layer": 1,
+        "x": 2629,
+        "y": 2232,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "PD_BIAS",
+        "layer": 1,
+        "x": 2629,
+        "y": 2232,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "SUM_CH40",
+        "layer": 1,
+        "x": 2107,
+        "y": 2031,
+        "angle_deg": 45.0
+      },
+      {
+        "net": "VDD_3V3_ADC",
+        "layer": 15,
+        "x": 1318,
+        "y": 1816,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "VDD_3V3_ADC",
+        "layer": 15,
+        "x": 1318,
+        "y": 1816,
+        "angle_deg": 90.0
+      }
+    ]
   }
 }
