@@ -55,33 +55,43 @@ def compute_pd64_placement_mm() -> dict[str, dict]:
             pd_pos[ch] = (x_mm, y_mm)
             put(f"D{ch}", x_mm, y_mm, "TOP", 0.0)
 
-    # --- 2. 16x AD8608ARUZ (Bottom, directly beneath each 2x2 PD cluster, 8mm pitch) ---
-    # Local 0402 TIA passives & decoupling caps placed on Bottom in clean symmetric quadrant banks
-    # (2.8mm X pitch x 2.0mm Y pitch -> >1.0mm pad-to-pad clearance, 0 overlap with TSSOP-14 bodies)
-    bank_origin = {
-        1: (14.0, 36.0),  # Left-Upper Bottom bank
-        2: (79.0, 36.0),  # Right-Upper Bottom bank
-        3: (14.0, 60.0),  # Left-Lower Bottom bank
-        4: (79.0, 60.0),  # Right-Lower Bottom bank
-    }
+    # --- 2. Analog-Tight 4x4 Bottom TIA Macro-Array (16x AD8608 + 288 Pin-Hugging Local Passives) ---
+    # Each AD8608 (TSSOP-14) sits in a 16.0 x 13.0 mm cell centered on the 8x8 optical array:
+    #   - C_TIA_P / C_TIA_N decoupling caps hug top/bottom power pins (< 1.8 mm)
+    #   - R_F_A, R_F_B, C_F feedback loops hug left/right inverting input pins (< 1.5 mm)
+    #   - R_ISO sits directly at each channel's output exit toward the quadrant MUX
+    # Map each (q, g) 2x2 PD group to its exact (macro_row, macro_col) in the 4x4 grid (0..3, 0..3)
+    macro_x = [34.0, 50.0, 66.0, 82.0]  # 16.0 mm X pitch, centered at 58.0 mm
+    macro_y = [38.5, 51.5, 64.5, 77.5]  # 13.0 mm Y pitch, centered at 58.0 mm
     for q in range(1, 5):
         ch_base = (q - 1) * 16
-        bx0, by0 = bank_origin[q]
-        bank_parts = []
         for g in range(4):
             chs = [ch_base + g * 4 + k + 1 for k in range(4)]
-            cx = sum(pd_pos[c][0] for c in chs) / 4.0
-            cy = sum(pd_pos[c][1] for c in chs) / 4.0
+            pd_cx = sum(pd_pos[c][0] for c in chs) / 4.0
+            pd_cy = sum(pd_pos[c][1] for c in chs) / 4.0
+            # Find closest macro-grid cell index (0..3) from 2x2 PD centroid (46, 54, 62, 70 mm)
+            mc = int(round((pd_cx - 46.0) / 8.0))
+            mr = int(round((pd_cy - 46.0) / 8.0))
+            cx = macro_x[mc]
+            cy = macro_y[mr]
+
+            # AD8608ARUZ at cell center
             put(f"U_TIA_Q{q}_{g+1}", cx, cy, "BOTTOM", 0.0)
-            bank_parts.append(f"C_TIA_Q{q}_{g+1}P")
-            bank_parts.append(f"C_TIA_Q{q}_{g+1}N")
-            for ch in chs:
-                bank_parts.extend([f"R_F{ch:02d}A", f"R_F{ch:02d}B", f"C_F{ch:02d}", f"R_ISO{ch:02d}"])
-        # 72 passives per quadrant -> 9 cols x 8 rows at 2.8mm x 2.0mm
-        for idx, des in enumerate(bank_parts):
-            col = idx % 9
-            row = idx // 9
-            put(des, bx0 + col * 2.8, by0 + row * 2.0, "BOTTOM", 0.0)
+            # Tight power decoupling caps hugging V+ (Pin 4) and V- (Pin 11)
+            put(f"C_TIA_Q{q}_{g+1}P", cx - 1.6, cy - 4.3, "BOTTOM", 0.0)
+            put(f"C_TIA_Q{q}_{g+1}N", cx + 1.6, cy + 4.3, "BOTTOM", 0.0)
+
+            # 4 channels hugging Left (Ch 0,1) and Right (Ch 2,3) pin rows of AD8608
+            # (sx: -1 left / +1 right, sy: -1 upper / +1 lower)
+            ch_slots = [(-1.0, -1.0), (-1.0, +1.0), (+1.0, +1.0), (+1.0, -1.0)]
+            for k, ch in enumerate(chs):
+                sx, sy = ch_slots[k]
+                # Feedback capacitor C_F + split feedback resistors R_F_A/B tightly hugging pins
+                put(f"C_F{ch:02d}",   cx + sx * 4.9, cy + sy * 2.4, "BOTTOM", 0.0)
+                put(f"R_F{ch:02d}A",  cx + sx * 4.9, cy + sy * 0.9, "BOTTOM", 0.0)
+                put(f"R_F{ch:02d}B",  cx + sx * 4.9, cy + sy * 3.9, "BOTTOM", 0.0)
+                # Output isolation resistor R_ISO (330R) right outside feedback loop
+                put(f"R_ISO{ch:02d}", cx + sx * 6.9, cy + sy * 2.4, "BOTTOM", 90.0)
 
     # --- 3. Symmetric Quadrant MUX + OPA320 + MCP33131-05 (Top, outside optical window) ---
     quad_layout = {

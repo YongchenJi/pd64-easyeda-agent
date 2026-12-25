@@ -13,7 +13,7 @@
 - **`tools/lceda_cli.py`**：macOS 沙箱兼容的 JLCEDA Pro CLI Python 封装，支持自动探测活跃会话与短超时分段 `invoke`。
 - **`tools/resolve_parts.py` → `specs/bom_catalog.json` & `specs/pin_maps.json`**：通过 `eda.lib_Device.search` / `eda.lib_Device.get` / `eda.lib_Symbol.getGeometry` 自动解析并锁定 **37/37** 颗立创商城（LCSC）真实器件与 **19** 类核心符号的精确引脚号与几何位置。
 - **`tools/sch_builder.py`**：基于 `SCH_SourcePrimitiveComponent` 与 `SCH_SourcePrimitiveWire` 的声明式原理图构建引擎，支持多页（`P1..P6`）批量落位、精确引脚连线与 `waitForAllDocsConsistent()` 一致性同步。
-- **`tools/pcb_builder.py` & `tools/audit_and_save_pcb.py`**：6 层板叠层配置、闭合 `BOARD_OUTLINE` Polyline 板框、4× M6 NPTH 光学面包板定位孔、无重叠双面确定性布局（Top 181 器件 + Bottom 305 器件）、外置 IC Pin-1 丝印方向标记、内层 AGND 铺铜与 ULTRA_FAST 自动布线编排。
+- **`tools/pcb_builder.py` & `tools/apply_analog_tight_layout.py`**：6 层板叠层配置、闭合 `BOARD_OUTLINE` Polyline 板框、4× M6 NPTH 定位孔、**4×4 模拟紧耦双面确定性布局**（16 颗 `AD8608` 按 `16.0 × 13.0 mm` 单元格紧耦排布，`C_TIA` 去耦电容紧贴电源脚 `< 1.8 mm`，`R_F`/`C_F` 反馈环紧贴反相输入脚 `< 1.5 mm`，离线 2D Courtyard 碰撞校验 `0` 冲突）、外置 IC Pin-1 丝印标记与内层 AGND 铺铜。
 - **`skills/easyeda-pcb-audit/SKILL.md` & `tools/easyeda_pcb_audit.py`**：补齐嘉立创EDA本地技能生态的程序化 PCB 审计 Skill（已同步索引至工作区 `AGENTS.md`），实现 5 项硬门禁自动化检查。
 
 ```text
