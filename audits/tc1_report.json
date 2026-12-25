@@ -1,0 +1,39 @@
+{
+  "project": {
+    "projectUuid": "075c6f9176454df0aab6df1fe4fb254a",
+    "boardName": "Board1",
+    "schematicUuid": "8595806b91192191",
+    "schematicName": "Schematic1",
+    "pcbUuid": "f66b86f18662d227",
+    "pcbName": "PCB1",
+    "pages": [
+      {
+        "name": "01_SingleCh_TIA_AFE",
+        "uuid": "bb49b320eac01c4b"
+      }
+    ]
+  },
+  "population": {
+    "page": "01_SingleCh_TIA_AFE",
+    "placed": 14,
+    "wires": 51,
+    "no_connects": 0,
+    "errors": []
+  },
+  "verification": {
+    "persist": {
+      "ok": true,
+      "value": {
+        "notApplicable": true,
+        "waitedMs": 0
+      }
+    },
+    "consistent": {
+      "ok": true,
+      "timeout": false,
+      "startTime": 1798176860052,
+      "endTime": 1798176860359
+    },
+    "drc": false
+  }
+}
