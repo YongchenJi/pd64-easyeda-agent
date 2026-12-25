@@ -76,7 +76,8 @@ def main() -> int:
     )
     summary = {
         "schema_version": rep_audit.get("schema_version"),
-        "layoutMode": "analog_tight_4x4_6l_round2_signoff",
+        "layoutMode": "analog_tight_4x4_6l_round3_weak_light_tia_signoff",
+        "tiaAuditEnabled": rep_audit.get("tia_audit_enabled"),
         "allPass": rep_audit.get("all_pass"),
         "gatesPassed": rep_audit.get("gates_passed"),
         "gatesTotal": rep_audit.get("gates_total"),
@@ -98,6 +99,9 @@ def main() -> int:
         "gateDetour01": gates.get("GATE-DETOUR-01"),
         "gateBroadside01": gates.get("GATE-BROADSIDE-01"),
         "gatePin1Dot": gates.get("GATE-PIN1-DOT"),
+        "gateTiaSum": gates.get("GATE-TIA-SUM"),
+        "gateTiaGuard": gates.get("GATE-TIA-GUARD"),
+        "gateTiaKeepout": gates.get("GATE-TIA-KEEPOUT"),
     }
     (ROOT / "audits" / "tc3_pd64_pcb_build.json").write_text(
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"

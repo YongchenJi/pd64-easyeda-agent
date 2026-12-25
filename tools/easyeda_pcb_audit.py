@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """
-easyeda_pcb_audit.py — Executable 11-Gate Pre-Fab PCB Audit Engine for EasyEDA Pro (JLCEDA Pro CLI).
+easyeda_pcb_audit.py — Executable 11-Gate (Auto-Extending to 14-Gate on Weak-Light TIA Boards)
+Pre-Fab PCB Audit Engine for EasyEDA Pro (JLCEDA Pro CLI).
 
-Implements the complete 11-gate programmatic signoff suite defined in
-`skills/easyeda-pcb-audit/SKILL.md`, closing the gap with KiCad's 9-gate `route_audit.py`
-and EasyEDA-specific API/DRC blind spots:
+Implements the complete 11-gate programmatic signoff suite plus 3 on-demand weak-light TIA
+noise gates (activated via `--tia-audit` or automatically when `SUM_CH*` nets are detected,
+unified with `pin-pd-tia-pcb` without creating overlapping skills):
 
   1.  GATE-DRC          : Native `eda.pcb_Drc.check(true, false, true)` + zero ratlines
   2.  GATE-PAD-CLR      : Cross-designator same-net/diff-net pad edge-to-edge clearance > 0 (easyeda-api-skill#29)
@@ -17,6 +18,10 @@ and EasyEDA-specific API/DRC blind spots:
   9.  GATE-DETOUR-01    : 2-pin/3-pin non-power signal trace length vs Manhattan MST (>2.0x for MST >= 5 mm)
   10. GATE-BROADSIDE-01 : Adjacent unshielded signal-layer parallel overlap (>5.0 mm within 0.25 mm)
   11. GATE-PIN1-DOT     : External IC & connector Pin-1 silkscreen orientation dot coverage
+  12. GATE-TIA-SUM      : (On-demand) All SUM_CH* nets: vias==1, 0 in inner layers (In1-In4), median<=14mm, max<=18mm
+  13. GATE-TIA-GUARD    : (On-demand) All quad-TIA AD8608 ICs: center V_BIAS_MID star via, 4 radial arms (Pin 3/5/10/12),
+                          and dual-side V_BIAS_MID equipotential guard rails isolating SUM_CH from power pins (Pin 4/11)
+  14. GATE-TIA-KEEPOUT  : (On-demand) Local NO_POURS keepout regions on B.Cu & In1.Cu over all SUM_CH* nodes
   +   GATE-REGR-01      : Optional pre/post rework regression diff (--snapshot / --regression)
 """
 from __future__ import annotations
@@ -25,6 +30,7 @@ import argparse
 import json
 import math
 import re
+import statistics
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -144,6 +150,7 @@ def extract_live_board(cli: LcedaCli, timeout: int = 180) -> dict[str, Any]:
     const lines = (await eda.pcb_PrimitiveLine.getAll()) || [];
     const vias = (await eda.pcb_PrimitiveVia.getAll()) || [];
     const pours = (await eda.pcb_PrimitivePour?.getAll?.().catch(() => [])) || [];
+    const regions = (await eda.pcb_PrimitiveRegion?.getAll?.().catch(() => [])) || [];
     const polys = (await eda.pcb_PrimitivePolyline?.getAll?.().catch(() => [])) || [];
 
     let ratlinesTotal = 0;
@@ -230,11 +237,25 @@ def extract_live_board(cli: LcedaCli, timeout: int = 180) -> dict[str, Any]:
 
     const pourList = pours.map(p => ({
       id: String(p.getState_PrimitiveId ? p.getState_PrimitiveId() : (p.primitiveId || "")),
-      name: String(p.getState_Name ? p.getState_Name() : (p.name || "")),
+      name: String(p.getState_Name ? p.getState_Name() : (p.getState_PourName ? p.getState_PourName() : (p.name || ""))),
       net: String(p.getState_Net ? p.getState_Net() : (p.net || "")),
       layer: Number(p.getState_Layer ? p.getState_Layer() : (p.layer || 0)),
       area: p.getState_Area ? Number(p.getState_Area()) : -1,
     }));
+
+    const regionList = regions.map(r => {
+      let src = null;
+      try { src = r.getState_ComplexPolygon?.()?.getSource?.() || null; } catch (e) {}
+      return {
+        id: String(r.getState_PrimitiveId ? r.getState_PrimitiveId() : (r.primitiveId || "")),
+        name: String(r.getState_RegionName ? r.getState_RegionName() : (r.regionName || "")),
+        layer: Number(r.getState_Layer ? r.getState_Layer() : (r.layer || 0)),
+        ruleType: Array.isArray(r.getState_RuleType ? r.getState_RuleType() : r.ruleType)
+          ? (r.getState_RuleType ? r.getState_RuleType() : r.ruleType).map(Number)
+          : [],
+        src,
+      };
+    });
 
     return {
       units: "mil",
@@ -246,6 +267,7 @@ def extract_live_board(cli: LcedaCli, timeout: int = 180) -> dict[str, Any]:
         copperLines: lineList.length,
         vias: viaList.length,
         pours: pourList.length,
+        regions: regionList.length,
         ratlines: ratlinesTotal,
         activeICsAndConns: activeICs.length,
         pin1SilkDots: silkDots.length,
@@ -254,6 +276,7 @@ def extract_live_board(cli: LcedaCli, timeout: int = 180) -> dict[str, Any]:
       lines: lineList,
       vias: viaList,
       pours: pourList,
+      regions: regionList,
       activeICs,
       silkDots,
     };
@@ -291,15 +314,45 @@ def build_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _region_bbox_mm(src: Any, scale: float) -> tuple[float, float, float, float] | None:
+    """Convert EasyEDA MathPolygon source array to (x_min, y_min, x_max, y_max) in mm.
+    In EasyEDA Y-up Cartesian coords, ['R', x_left, y_top, w, h, rot, round] spans
+    x in [x_left, x_left + w] and y in [y_top - h, y_top]."""
+    if not isinstance(src, list) or not src:
+        return None
+    head = src[0]
+    if head == "R" and len(src) >= 5:
+        xl, yt, w, h = float(src[1]), float(src[2]), float(src[3]), float(src[4])
+        x0, x1 = sorted((xl, xl + w))
+        y0, y1 = sorted((yt - h, yt))
+        return (x0 * scale, y0 * scale, x1 * scale, y1 * scale)
+    if head == "CIRCLE" and len(src) >= 4:
+        cx, cy, r = float(src[1]), float(src[2]), abs(float(src[3]))
+        return ((cx - r) * scale, (cy - r) * scale, (cx + r) * scale, (cy + r) * scale)
+    nums = [float(v) for v in src if isinstance(v, (int, float))]
+    if len(nums) >= 4:
+        xs = nums[0::2]
+        ys = nums[1::2]
+        return (min(xs) * scale, min(ys) * scale, max(xs) * scale, max(ys) * scale)
+    return None
+
+
+def _pt_in_bbox(x: float, y: float, bbox: tuple[float, float, float, float], tol: float = 0.05) -> bool:
+    return (bbox[0] - tol <= x <= bbox[2] + tol) and (bbox[1] - tol <= y <= bbox[3] + tol)
+
+
 def evaluate_board(
     raw: dict[str, Any],
     *,
     max_decap_gnd_via_mm: float = 4.0,
     max_detour: float = 2.0,
     outer_plane_max_mm: float = 10.0,
+    tia_audit: bool | None = None,
+    max_sum_median_mm: float = 14.0,
+    max_sum_len_mm: float = 18.0,
     regression_snap: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Run all 11 programmatic gates (plus optional REGR-01) on extracted EasyEDA Pro board data."""
+    """Run all 11 standard gates (+ 3 on-demand weak-light TIA gates + optional REGR-01)."""
     scale = 1.0 if raw.get("units") == "mm" else MIL_TO_MM
 
     pads_raw = raw.get("pads", [])
@@ -932,6 +985,252 @@ def evaluate_board(
         "GATE-PIN1-DOT": gate_pin1_dot,
     }
 
+    # -------------------------------------------------------------------------
+    # On-Demand Weak-Light TIA Gates (12-14): auto-triggered when SUM_CH* nets exist
+    # or explicitly enabled via --tia-audit (unified with `pin-pd-tia-pcb`)
+    # -------------------------------------------------------------------------
+    sum_nets = sorted([n for n in pad_nets if re.match(r"^SUM_CH\d+$", n, re.I)])
+    enable_tia = (tia_audit is True) or (tia_audit is None and len(sum_nets) > 0)
+    if enable_tia:
+        # 12. GATE-TIA-SUM: vias == 1, 0 channels in inner layers (In1-In4), median <= 14 mm, max <= 18 mm
+        sum_lengths: list[float] = []
+        sum_vias_ne_1 = []
+        sum_inner_ch = []
+        sum_over_max = []
+        for snet in sum_nets:
+            segs = segs_by_net.get(snet, [])
+            tot_len = sum(math.hypot(s["x2"] - s["x1"], s["y2"] - s["y1"]) for s in segs)
+            sum_lengths.append(tot_len)
+            vcnt = len(vias_by_net.get(snet, []))
+            inner_lays = sorted({s["layer"] for s in segs if s["layer"] >= 15})
+            if vcnt != 1:
+                sum_vias_ne_1.append({"net": snet, "vias": vcnt, "length_mm": round(tot_len, 2)})
+            if inner_lays:
+                sum_inner_ch.append({"net": snet, "inner_layers": inner_lays, "length_mm": round(tot_len, 2)})
+            if tot_len > max_sum_len_mm:
+                sum_over_max.append({"net": snet, "length_mm": round(tot_len, 2)})
+        med_len = statistics.median(sum_lengths) if sum_lengths else 0.0
+        max_len = max(sum_lengths) if sum_lengths else 0.0
+        min_len = min(sum_lengths) if sum_lengths else 0.0
+        tia_sum_violations = len(sum_vias_ne_1) + len(sum_inner_ch) + len(sum_over_max) + (1 if med_len > max_sum_median_mm else 0)
+        gates["GATE-TIA-SUM"] = {
+            "pass": (
+                len(sum_nets) > 0
+                and len(sum_vias_ne_1) == 0
+                and len(sum_inner_ch) == 0
+                and med_len <= max_sum_median_mm
+                and max_len <= max_sum_len_mm
+            ),
+            "channels_checked": len(sum_nets),
+            "channels_via_eq_1": len(sum_nets) - len(sum_vias_ne_1),
+            "channels_entering_inner": len(sum_inner_ch),
+            "min_length_mm": round(min_len, 2),
+            "median_length_mm": round(med_len, 2),
+            "max_length_mm": round(max_len, 2),
+            "thresholds_mm": {"median_max": max_sum_median_mm, "single_max": max_sum_len_mm},
+            "violation_count": tia_sum_violations,
+            "vias_ne_1_sample": sum_vias_ne_1[:10],
+            "inner_layer_sample": sum_inner_ch[:10],
+            "over_max_sample": sum_over_max[:10],
+        }
+
+        # 13. GATE-TIA-GUARD: Every quad-TIA AD8608 (U_TIA_Q*) must have:
+        #   (a) >=1 V_BIAS_MID center star via inside package body
+        #   (b) 4 symmetric radial routes on IC layer directly linking center via to Pin 3/5/10/12
+        #   (c) 4 dual-side V_BIAS_MID equipotential guard rails isolating SUM_CH (Pin 2/6/9/13)
+        #       from supply pins (Pin 4/11) between Pin 2/3, 5/6, 9/10, 12/13
+        tia_ics = []
+        for des, cpads in sorted(pads_by_comp.items()):
+            sum_p = [p for p in cpads if re.match(r"^SUM_CH\d+$", p["net"], re.I)]
+            vb_p = [p for p in cpads if p["net"] == "V_BIAS_MID"]
+            if len(sum_p) >= 4 and len(vb_p) >= 4:
+                tia_ics.append((des, cpads, sum_p, vb_p))
+
+        vb_vias = vias_by_net.get("V_BIAS_MID", [])
+        guard_violations = []
+        ics_with_center_via = 0
+        ics_with_4_radial = 0
+        ics_with_4_guard_rails = 0
+
+        for des, cpads, sum_p, vb_p in tia_ics:
+            ic_lay = cpads[0]["layer"]
+            xs = [p["x"] for p in cpads]
+            ys = [p["y"] for p in cpads]
+            cx = 0.5 * (min(xs) + max(xs))
+            cy = 0.5 * (min(ys) + max(ys))
+            body_w = max(1.0, max(xs) - min(xs))
+            body_h = max(1.0, max(ys) - min(ys))
+
+            # (a) Center V_BIAS_MID star via strictly inside central package cavity
+            ctr_vias = [
+                v for v in vb_vias
+                if abs(v["x"] - cx) <= body_w * 0.38 and abs(v["y"] - cy) <= body_h * 0.42
+            ]
+            has_ctr_via = len(ctr_vias) >= 1
+            if has_ctr_via:
+                ics_with_center_via += 1
+
+            # Local V_BIAS_MID copper graph on IC layer within local IC neighborhood
+            local_vb_segs = [
+                s for s in segs_by_nl.get(("V_BIAS_MID", ic_lay), [])
+                if (
+                    min(s["x1"], s["x2"]) <= cx + body_w * 0.85
+                    and max(s["x1"], s["x2"]) >= cx - body_w * 0.85
+                    and min(s["y1"], s["y2"]) <= cy + body_h * 0.95
+                    and max(s["y1"], s["y2"]) >= cy - body_h * 0.95
+                )
+            ]
+
+            # (b) Verify all 4 V_BIAS_MID pins (3, 5, 10, 12) connect on ic_lay to center via
+            radial_connected = 0
+            if has_ctr_via and local_vb_segs:
+                # Build node graph of local_vb_segs
+                pts_g: list[tuple[float, float]] = []
+
+                def gid(px: float, py: float) -> int:
+                    for idx_g, (gx, gy) in enumerate(pts_g):
+                        if math.hypot(px - gx, py - gy) < 0.08:
+                            return idx_g
+                    pts_g.append((px, py))
+                    return len(pts_g) - 1
+
+                adj_g: dict[int, set[int]] = defaultdict(set)
+                for s in local_vb_segs:
+                    u, v = gid(s["x1"], s["y1"]), gid(s["x2"], s["y2"])
+                    if u != v:
+                        adj_g[u].add(v)
+                        adj_g[v].add(u)
+                # Also connect nodes lying on a segment interior (T-junction)
+                for s in local_vb_segs:
+                    u = gid(s["x1"], s["y1"])
+                    for idx_g, (gx, gy) in enumerate(pts_g):
+                        if idx_g != u and _dist_pt_seg(gx, gy, s["x1"], s["y1"], s["x2"], s["y2"]) < 0.06:
+                            adj_g[u].add(idx_g)
+                            adj_g[idx_g].add(u)
+                # BFS from center via(s)
+                start_nodes = set()
+                for cv in ctr_vias:
+                    for idx_g, (gx, gy) in enumerate(pts_g):
+                        if math.hypot(gx - cv["x"], gy - cv["y"]) <= max(0.25, cv["dia"] * 0.7):
+                            start_nodes.add(idx_g)
+                visited_g = set(start_nodes)
+                stack_g = list(start_nodes)
+                while stack_g:
+                    cur_g = stack_g.pop()
+                    for nb_g in adj_g[cur_g]:
+                        if nb_g not in visited_g:
+                            visited_g.add(nb_g)
+                            stack_g.append(nb_g)
+                for vp in vb_p:
+                    hit_vp = any(
+                        abs(pts_g[idx_g][0] - vp["x"]) <= vp["w"] * 0.5 + 0.12
+                        and abs(pts_g[idx_g][1] - vp["y"]) <= vp["h"] * 0.5 + 0.12
+                        for idx_g in visited_g
+                    )
+                    if hit_vp:
+                        radial_connected += 1
+            has_4_radial = radial_connected >= 4
+            if has_4_radial:
+                ics_with_4_radial += 1
+
+            # (c) Dual-side V_BIAS_MID equipotential guard rails isolating each SUM_CH pin from supply pin (Pin 4/11)
+            # For each of the 4 V_BIAS_MID pins (3, 5, 10, 12), verify a V_BIAS_MID trace extends
+            # outward past the pad row (|y - cy| >= |vp.y - cy| + 0.85 mm) on that pin's side,
+            # sitting between the supply pin (Pin 4/11 at x≈cx) and the adjacent SUM_CH pin!
+            guard_rails_ok = 0
+            for vp in vb_p:
+                side_y = 1.0 if vp["y"] > cy else -1.0
+                side_x = 1.0 if vp["x"] > cx else -1.0
+                # Find nearest SUM_CH pin on same row & side
+                same_row_sum = [
+                    sp for sp in sum_p
+                    if (sp["y"] - cy) * side_y > 0 and (sp["x"] - cx) * side_x > 0
+                ]
+                sum_x = same_row_sum[0]["x"] if same_row_sum else (vp["x"] + side_x * 0.65)
+                x_lo = min(cx, sum_x) + 0.10
+                x_hi = max(cx, sum_x) - 0.10
+                y_target = abs(vp["y"] - cy) + 0.85
+                has_rail = False
+                for s in local_vb_segs:
+                    # Check if either endpoint or interior extends outward >= y_target inside the guard corridor
+                    for ex, ey in ((s["x1"], s["y1"]), (s["x2"], s["y2"])):
+                        if (ey - cy) * side_y >= y_target and (x_lo - 0.15 <= ex <= x_hi + 0.15):
+                            has_rail = True
+                            break
+                    if has_rail:
+                        break
+                if has_rail:
+                    guard_rails_ok += 1
+            has_4_guards = guard_rails_ok >= 4
+            if has_4_guards:
+                ics_with_4_guard_rails += 1
+
+            if not (has_ctr_via and has_4_radial and has_4_guards):
+                guard_violations.append({
+                    "ref": des,
+                    "center_mm": [round(cx, 2), round(cy, 2)],
+                    "center_star_vias": len(ctr_vias),
+                    "radial_pins_connected": radial_connected,
+                    "guard_rails_found": guard_rails_ok,
+                })
+
+        gates["GATE-TIA-GUARD"] = {
+            "pass": len(tia_ics) > 0 and len(guard_violations) == 0,
+            "tia_ics_checked": len(tia_ics),
+            "ics_with_center_star_via": ics_with_center_via,
+            "ics_with_4_radial_arms": ics_with_4_radial,
+            "ics_with_4_guard_rails": ics_with_4_guard_rails,
+            "violation_count": len(guard_violations),
+            "violations_sample": guard_violations[:16],
+        }
+
+        # 14. GATE-TIA-KEEPOUT: NO_POURS (ruleType 7) keepout regions on B.Cu (L=2) & In1.Cu (L=15)
+        # covering every SUM_CH* summing-node pad and short-trace projection
+        regions_raw = raw.get("regions", [])
+        bcu_keepouts: list[tuple[float, float, float, float]] = []
+        in1_keepouts: list[tuple[float, float, float, float]] = []
+        for reg in regions_raw:
+            rtype = [int(x) for x in (reg.get("ruleType") or [])]
+            if 7 not in rtype:  # EPCB_PrimitiveRegionRuleType.NO_POURS == 7
+                continue
+            bb = _region_bbox_mm(reg.get("src"), scale)
+            if not bb:
+                continue
+            rlay = int(reg.get("layer", 0))
+            if rlay in (2, 12):
+                bcu_keepouts.append(bb)
+            if rlay in (15, 12):
+                in1_keepouts.append(bb)
+
+        keepout_violations = []
+        bcu_cov = 0
+        in1_cov = 0
+        for snet in sum_nets:
+            bcu_pads = [p for p in pads_by_net.get(snet, []) if p["layer"] == 2]
+            check_pts = [(p["x"], p["y"]) for p in bcu_pads]
+            if not check_pts:
+                check_pts = [(p["x"], p["y"]) for p in pads_by_net.get(snet, [])]
+            via_pts = [(v["x"], v["y"]) for v in vias_by_net.get(snet, [])]
+            ok_bcu = bool(check_pts) and all(any(_pt_in_bbox(px, py, bb, tol=0.10) for bb in bcu_keepouts) for px, py in check_pts)
+            ok_in1 = bool(check_pts) and all(any(_pt_in_bbox(px, py, bb, tol=0.10) for bb in in1_keepouts) for px, py in (check_pts + via_pts))
+            if ok_bcu:
+                bcu_cov += 1
+            if ok_in1:
+                in1_cov += 1
+            if not (ok_bcu and ok_in1):
+                keepout_violations.append({"net": snet, "bcu_keepout": ok_bcu, "in1_keepout": ok_in1})
+
+        gates["GATE-TIA-KEEPOUT"] = {
+            "pass": len(sum_nets) > 0 and len(keepout_violations) == 0,
+            "channels_checked": len(sum_nets),
+            "bcu_keepout_regions": len(bcu_keepouts),
+            "in1_keepout_regions": len(in1_keepouts),
+            "bcu_channels_covered": bcu_cov,
+            "in1_channels_covered": in1_cov,
+            "violation_count": len(keepout_violations),
+            "violations_sample": keepout_violations[:15],
+        }
+
     # Optional GATE-REGR-01
     if regression_snap is not None:
         cur = build_snapshot(raw)
@@ -947,8 +1246,10 @@ def evaluate_board(
         gates["GATE-REGR-01"] = {"pass": len(regr_errs) == 0, "error_count": len(regr_errs), "errors": regr_errs}
 
     all_pass = all(bool(g.get("pass")) for g in gates.values())
+    schema_ver = "easyeda-pcb-audit/3.0-14gates-tia" if enable_tia else "easyeda-pcb-audit/2.0-11gates"
     return {
-        "schema_version": "easyeda-pcb-audit/2.0-11gates",
+        "schema_version": schema_ver,
+        "tia_audit_enabled": enable_tia,
         "all_pass": all_pass,
         "gates_passed": sum(1 for g in gates.values() if g.get("pass")),
         "gates_total": len(gates),
@@ -961,6 +1262,7 @@ def run_pcb_audit(
     cli: LcedaCli,
     out_json: Path | None = None,
     *,
+    tia_audit: bool | None = None,
     snapshot_path: Path | None = None,
     regression_path: Path | None = None,
 ) -> dict[str, Any]:
@@ -968,21 +1270,23 @@ def run_pcb_audit(
     if snapshot_path:
         snapshot_path.write_text(json.dumps(build_snapshot(raw), indent=2, ensure_ascii=False), encoding="utf-8")
     regr = json.loads(regression_path.read_text(encoding="utf-8")) if regression_path else None
-    report = evaluate_board(raw, regression_snap=regr)
+    report = evaluate_board(raw, tia_audit=tia_audit, regression_snap=regr)
     if out_json:
         out_json.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description="EasyEDA Pro 11-Gate Pre-Fab PCB Audit Suite")
+    ap = argparse.ArgumentParser(description="EasyEDA Pro 11/14-Gate Pre-Fab PCB Audit Suite")
     ap.add_argument("--json", dest="out_json", type=Path, default=ROOT / "audits" / "tc3_pd64_pcb_audit.json")
+    ap.add_argument("--tia-audit", action="store_true", default=None, help="Force-enable 3 weak-light TIA gates (auto-enabled if SUM_CH* nets exist)")
+    ap.add_argument("--no-tia-audit", dest="tia_audit", action="store_false", help="Disable weak-light TIA gates (run base 11 gates only)")
     ap.add_argument("--snapshot", type=Path, default=None, help="Write pre-rework baseline snapshot JSON")
     ap.add_argument("--regression", type=Path, default=None, help="Compare against baseline snapshot JSON (GATE-REGR-01)")
     args = ap.parse_args()
 
     cli = LcedaCli()
-    rep = run_pcb_audit(cli, args.out_json, snapshot_path=args.snapshot, regression_path=args.regression)
+    rep = run_pcb_audit(cli, args.out_json, tia_audit=args.tia_audit, snapshot_path=args.snapshot, regression_path=args.regression)
     print(json.dumps(rep, ensure_ascii=False, indent=2))
     return 0 if rep["all_pass"] else 1
 
