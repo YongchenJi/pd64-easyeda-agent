@@ -3,40 +3,37 @@
   "added": {
     "tabPcb": "580ec89a5cf8ed7b@bb04aace9ec64b5a8f8ceba3a80793b3",
     "deletedOldPours": 4,
-    "poursCreated": 0,
-    "starLines": 0,
-    "starVias": 0,
-    "agndVias": 0,
-    "errors": [
-      "Error: Cannot read properties of null (reading 'primitiveId')",
-      "Error: Cannot read properties of null (reading 'primitiveId')",
-      "Error: Cannot read properties of null (reading 'primitiveId')",
-      "Error: Cannot read properties of null (reading 'primitiveId')",
-      "Error: Cannot read properties of null (reading 'primitiveId')",
-      "Error: Cannot read properties of null (reading 'primitiveId')"
-    ]
+    "poursCreated": 9,
+    "starLines": 7,
+    "starVias": 5,
+    "agndVias": 48,
+    "errors": []
   },
   "rebuild": {
-    "rebuiltCount": 0,
-    "rebuildErr": "SYS_ApiError: 当前文档未激活或没有编辑权限，内电层未重建",
-    "saved": false
+    "rebuiltCount": 6,
+    "rebuildErr": null,
+    "saved": true
   },
   "counts": {
     "components": 486,
     "pads": 1431,
-    "copperLines": 5106,
-    "vias": 541,
-    "ratlines": 1,
+    "copperLines": 7,
+    "vias": 53,
+    "ratlines": 200,
     "activeICsAndConns": 43
   },
   "drcSummary": [
     {
       "name": "Clearance Error",
-      "count": 2
+      "count": 8
+    },
+    {
+      "name": "Physical Error",
+      "count": 53
     },
     {
       "name": "Connection Error",
-      "count": 2
+      "count": 1276
     },
     {
       "name": "Netlist Error",
@@ -52,111 +49,55 @@
   },
   "gateAngle01": {
     "pass": false,
-    "violation_count": 644,
+    "violation_count": 7,
     "violations_sample": [
       {
-        "net": "VDD_TIA_2V80",
-        "layer": 2,
-        "x": 3184,
-        "y": 2249,
-        "angle_deg": 90.0
-      },
-      {
-        "net": "VDD_TIA_2V80",
-        "layer": 2,
-        "x": 3184,
-        "y": 2249,
-        "angle_deg": 90.0
-      },
-      {
-        "net": "V_BIAS_MID",
-        "layer": 2,
-        "x": 3203,
-        "y": 2093,
-        "angle_deg": 90.0
-      },
-      {
-        "net": "AGND",
-        "layer": 15,
-        "x": 1287,
-        "y": 1145,
-        "angle_deg": 90.0
-      },
-      {
-        "net": "TIA_OUT_19",
-        "layer": 2,
-        "x": 2808,
-        "y": 2940,
-        "angle_deg": 45.0
-      },
-      {
-        "net": "TIA_OUT_19",
-        "layer": 2,
-        "x": 2808,
-        "y": 2940,
-        "angle_deg": 0.0
-      },
-      {
-        "net": "TIA_OUT_19",
-        "layer": 2,
-        "x": 2808,
-        "y": 2940,
-        "angle_deg": 45.0
-      },
-      {
-        "net": "TIA_OUT_19",
-        "layer": 2,
-        "x": 2808,
-        "y": 2940,
-        "angle_deg": 45.0
-      },
-      {
-        "net": "SUM_CH06",
-        "layer": 2,
-        "x": 1865,
-        "y": 3010,
-        "angle_deg": 90.0
-      },
-      {
-        "net": "AGND",
-        "layer": 1,
-        "x": 3484,
-        "y": 1513,
-        "angle_deg": 45.0
-      },
-      {
         "net": "PD_BIAS",
-        "layer": 1,
-        "x": 2629,
-        "y": 2232,
+        "layer": 16,
+        "x": 2283,
+        "y": 669,
         "angle_deg": 90.0
       },
       {
         "net": "PD_BIAS",
-        "layer": 1,
-        "x": 2629,
-        "y": 2232,
-        "angle_deg": 90.0
-      },
-      {
-        "net": "SUM_CH40",
-        "layer": 1,
-        "x": 2107,
-        "y": 2031,
+        "layer": 16,
+        "x": 2283,
+        "y": 2283,
         "angle_deg": 45.0
       },
       {
-        "net": "VDD_3V3_ADC",
-        "layer": 15,
-        "x": 1318,
-        "y": 1816,
+        "net": "PD_BIAS",
+        "layer": 16,
+        "x": 2283,
+        "y": 2283,
+        "angle_deg": 45.0
+      },
+      {
+        "net": "PD_BIAS",
+        "layer": 16,
+        "x": 2283,
+        "y": 2283,
         "angle_deg": 90.0
       },
       {
-        "net": "VDD_3V3_ADC",
-        "layer": 15,
-        "x": 1318,
-        "y": 1816,
+        "net": "PD_BIAS",
+        "layer": 16,
+        "x": 2283,
+        "y": 2283,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "PD_BIAS",
+        "layer": 16,
+        "x": 2283,
+        "y": 2283,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "PD_BIAS",
+        "layer": 16,
+        "x": 2283,
+        "y": 2283,
         "angle_deg": 90.0
       }
     ]
