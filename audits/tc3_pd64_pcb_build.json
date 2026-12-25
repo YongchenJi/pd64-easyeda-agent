@@ -1,31 +1,49 @@
 {
-  "layoutMode": "analog_tight_4x4_routed_poured_thermal_star",
-  "added": {
-    "tabPcb": "580ec89a5cf8ed7b@bb04aace9ec64b5a8f8ceba3a80793b3",
-    "deletedOldPours": 9,
-    "poursCreated": 9,
-    "starLines": 7,
-    "starVias": 5,
-    "agndVias": 48,
-    "errors": []
+  "layoutMode": "analog_tight_4x4_pad_accurate_stars_pours_12_24_vias",
+  "build": {
+    "badViasRemoved": 159,
+    "starStats": {
+      "VREF_2V5": {
+        "padCount": 0,
+        "linesAdded": 0,
+        "viasAdded": 0
+      },
+      "PD_BIAS": {
+        "padCount": 65,
+        "linesAdded": 0,
+        "viasAdded": 0
+      },
+      "VDD_TIA_2V80": {
+        "padCount": 38,
+        "linesAdded": 0,
+        "viasAdded": 0
+      },
+      "VSS_TIA_N2V10": {
+        "padCount": 39,
+        "linesAdded": 0,
+        "viasAdded": 0
+      }
+    },
+    "agndViasAdded": 0,
+    "poursCreated": 0
   },
   "rebuild": {
-    "rebuiltCount": 6,
-    "rebuildErr": null,
-    "saved": true
+    "rebuiltCount": 0,
+    "rebuildErr": "SYS_ApiError: 当前文档未激活或没有编辑权限，内电层未重建",
+    "saved": false
   },
   "counts": {
     "components": 486,
     "pads": 1431,
-    "copperLines": 7,
-    "vias": 159,
-    "ratlines": 200,
+    "copperLines": 5253,
+    "vias": 719,
+    "ratlines": 8,
     "activeICsAndConns": 43
   },
   "drcSummary": [
     {
       "name": "Clearance Error",
-      "count": 183
+      "count": 185
     },
     {
       "name": "Physical Error",
@@ -33,7 +51,7 @@
     },
     {
       "name": "Connection Error",
-      "count": 1279
+      "count": 14
     },
     {
       "name": "Netlist Error",
@@ -49,7 +67,7 @@
   },
   "gateAngle01": {
     "pass": false,
-    "violation_count": 7,
+    "violation_count": 654,
     "violations_sample": [
       {
         "net": "PD_BIAS",
@@ -98,6 +116,62 @@
         "layer": 16,
         "x": 2283,
         "y": 2283,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "VDD_3V3_ADC",
+        "layer": 1,
+        "x": 3227,
+        "y": 3260,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "VDD_3V3_ADC",
+        "layer": 1,
+        "x": 3227,
+        "y": 3260,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "AGND",
+        "layer": 1,
+        "x": 3346,
+        "y": 3329,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "SUM_CH36",
+        "layer": 2,
+        "x": 1574,
+        "y": 2024,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "SUM_CH36",
+        "layer": 2,
+        "x": 1574,
+        "y": 2024,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "V_BIAS_MID",
+        "layer": 2,
+        "x": 3130,
+        "y": 2947,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "V_BIAS_MID",
+        "layer": 2,
+        "x": 3130,
+        "y": 2947,
+        "angle_deg": 90.0
+      },
+      {
+        "net": "V_BIAS_MID",
+        "layer": 2,
+        "x": 2596,
+        "y": 2575,
         "angle_deg": 90.0
       }
     ]
