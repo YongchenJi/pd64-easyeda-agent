@@ -264,12 +264,14 @@ def build_pd64_schematic(cli: LcedaCli, existing_project_uuid: str | None = None
         existing_project_uuid=existing_project_uuid,
     )
     page_reports = []
-    for pname, comps in page_specs:
+    actual_pages = proj.get("pages", [])
+    for idx, (pname, comps) in enumerate(page_specs):
+        real_pname = actual_pages[idx]["name"] if idx < len(actual_pages) else pname
         rep = populate_schematic_page(
-            cli, proj["projectUuid"], proj["schematicName"], pname, comps, cat, batch_size=35
+            cli, proj["projectUuid"], proj["schematicName"], real_pname, comps, cat, batch_size=35
         )
         page_reports.append(rep)
-        print(f"  Sheet {pname:24s}: placed={rep['placed']:3d}, wires={rep['wires']:4d}, nc={rep['no_connects']:2d}, errs={len(rep['errors'])}")
+        print(f"  Sheet {pname:24s} ({real_pname}): placed={rep['placed']:3d}, wires={rep['wires']:4d}, nc={rep['no_connects']:2d}, errs={len(rep['errors'])}")
 
     check = finalize_and_check_schematic(cli, proj["projectUuid"])
     total_placed = sum(r["placed"] for r in page_reports)

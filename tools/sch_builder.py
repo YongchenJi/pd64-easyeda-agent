@@ -38,20 +38,19 @@ def create_project_with_pages(
     existing_project_uuid: Optional[str] = None,
 ) -> dict[str, Any]:
     """Create (or open existing) JLCEDA Pro project, ensure linked Board (SCH+PCB), and set up pages."""
-    slug = re.sub(r"[^a-zA-Z0-9-]+", "-", friendly_name).strip("-")
-    unique_name = f"{slug}-{int(time.time()) % 100000}"
+    ts = int(time.time()) % 100000
+    unique_friendly = f"{friendly_name}_{ts}"
 
     js = f"""
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
-    const friendlyName = {json.dumps(friendly_name, ensure_ascii=False)};
-    const uniqueName = {json.dumps(unique_name)};
+    const friendlyName = {json.dumps(unique_friendly, ensure_ascii=False)};
     const desc = {json.dumps(description, ensure_ascii=False)};
     const pageNames = {json.dumps(page_names, ensure_ascii=False)};
     let projectUuid = {json.dumps(existing_project_uuid)};
 
     if (!projectUuid) {{
-      projectUuid = await eda.dmt_Project.createProject(friendlyName, uniqueName, undefined, undefined, desc);
-      if (!projectUuid) throw new Error("createProject returned undefined for " + uniqueName);
+      projectUuid = await eda.dmt_Project.createProject(friendlyName, undefined, undefined, undefined, desc);
+      if (!projectUuid) throw new Error("createProject returned undefined for " + friendlyName);
       await sleep(1500);
     }}
     await eda.dmt_Project.openProject(projectUuid);
@@ -88,7 +87,14 @@ def create_project_with_pages(
       finalPages.push({{ name: targetName, uuid: pUuid }});
     }}
     await eda.dmt_Project.waitForReady().catch(() => false);
+    // Open page 0 and wait for Source index + docs to sync renamed page names
+    if (finalPages.length > 0) {{
+      await eda.dmt_EditorControl.openDocument(finalPages[0].uuid).catch(() => null);
+    }}
+    await eda.sch_Document.waitForAllDocsConsistent().catch(() => null);
+    await sleep(1500);
     const schInfoFinal = await eda.dmt_Schematic.getSchematicInfo(schUuid);
+    const actualPages = (schInfoFinal && schInfoFinal.page) ? schInfoFinal.page.map(p => ({{ name: p.name, uuid: p.uuid }})) : finalPages;
     return {{
       projectUuid,
       boardName: board.name,
@@ -96,7 +102,7 @@ def create_project_with_pages(
       schematicName: schInfoFinal ? schInfoFinal.name : (schInfo ? schInfo.name : "Schematic1"),
       pcbUuid: pcbUuid,
       pcbName: pcbInfo ? pcbInfo.name : "PCB1",
-      pages: finalPages
+      pages: actualPages
     }};
     """
     return cli.invoke(js, timeout=120)

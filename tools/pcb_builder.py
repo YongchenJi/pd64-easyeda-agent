@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-pcb_builder.py — Deterministic 0->1 PCB Layout, Placement, Routing, Pin-1 Dots & Export for PD64_EasyEDA_Rev1.
+pcb_builder.py — Deterministic 0->1 6-Layer PCB Builder for PD64_EasyEDA_Rev1 via JLCEDA Pro CLI.
 
-Operates purely via JLCEDA Pro CLI (`lceda-pro` invoke):
-  1. Opens the linked PCB of the project and runs `eda.pcb_Document.importChanges()` to import all schematic components & nets.
-  2. Creates the 116.0 x 116.0 mm board outline (`BoardOutLine`) and 4x M6 (Ø6.5mm NPTH) optical breadboard mounting holes at (8,8), (108,8), (8,108), (108,108) mm.
-  3. Places all ~490 components deterministically from scratch (Top: 8x8 SFH2704 @ 4mm pitch centered at (58,58)mm + quadrant MUX/OPA320/ADC + power + clock buffers; Bottom: J_SPI @ (58,15.5)mm + 16x AD8608 directly beneath each 2x2 PD cluster + feedback passives).
-  4. Adds external IC Pin-1 silkscreen orientation dots (Ø0.5mm) outside every active IC body.
-  5. Triggers native EasyEDA Pro autorouting + copper pours + save.
+Steps executed inside JLCEDA Pro:
+  1. Open schematic & save, then open linked PCB.
+  2. Configure 6-layer stackup (`eda.pcb_Layer.setTheNumberOfCopperLayers(6)`).
+  3. Import Schematic Changes (`eda.pcb_Document.importChanges(schematicUuid)`).
+  4. Draw 116.0 x 116.0 mm Board Outline + 4x M6 (Ø6.5mm NPTH) optical breadboard holes at (8,8), (108,8), (8,108), (108,108) mm.
+  5. Place all 486 components deterministically (Top: 8x8 SFH2704 @ 4mm pitch centered at (58,58)mm + quadrant MUX/OPA320/ADC + power + digital; Bottom: J_SPI @ (58,15.5)mm + 16x AD8608 + feedback passives directly beneath each 2x2 PD cluster).
+  6. Add external IC Pin-1 silkscreen orientation dots (Ø0.5mm) outside every IC/connector body.
+  7. Add AGND copper pours on inner reference planes (Layer 2 / Layer 5) & save PCB.
 """
 from __future__ import annotations
 
@@ -27,18 +29,13 @@ def mm(val: float) -> float:
 
 
 def compute_pd64_placement_mm() -> dict[str, dict]:
-    """
-    Compute 0->1 deterministic placement table in mm (origin (0,0) = top-left of 116x116 mm board).
-    EasyEDA PCB canvas Y increases UPWARD in data coordinates (or downward depending on origin);
-    we map board (x_mm, y_mm) -> EasyEDA mil (mm(x_mm), mm(116.0 - y_mm)) so top edge is Y_mm=0.
-    """
+    """Deterministic 0->1 placement in mm mapped to EasyEDA mil coordinates."""
     p: dict[str, dict] = {}
 
     def put(des: str, x_mm: float, y_mm: float, layer: str = "TOP", rot: float = 0.0):
         p[des] = {"x": mm(x_mm), "y": mm(116.0 - y_mm), "layer": layer, "rotation": rot}
 
     # --- 1. 8x8 SFH2704 Optical Array (Top, centered at (58, 58) mm, 4.0 mm pitch) ---
-    # Exact channel-to-pixel mapping matching the 4-quadrant 8x8 optical grid:
     pixel_map = [
         [1, 2, 5, 6, 17, 18, 21, 22],
         [4, 3, 8, 7, 20, 19, 24, 23],
@@ -58,28 +55,35 @@ def compute_pd64_placement_mm() -> dict[str, dict]:
             pd_pos[ch] = (x_mm, y_mm)
             put(f"D{ch}", x_mm, y_mm, "TOP", 0.0)
 
-    # --- 2. 16x AD8608ARUZ (Bottom, directly beneath each 2x2 PD cluster) + Local TIA Passives ---
+    # --- 2. 16x AD8608ARUZ (Bottom, directly beneath each 2x2 PD cluster, 8mm pitch) ---
+    # Local 0402 TIA passives & decoupling caps placed on Bottom in clean symmetric quadrant banks
+    # (2.8mm X pitch x 2.0mm Y pitch -> >1.0mm pad-to-pad clearance, 0 overlap with TSSOP-14 bodies)
+    bank_origin = {
+        1: (14.0, 36.0),  # Left-Upper Bottom bank
+        2: (79.0, 36.0),  # Right-Upper Bottom bank
+        3: (14.0, 60.0),  # Left-Lower Bottom bank
+        4: (79.0, 60.0),  # Right-Lower Bottom bank
+    }
     for q in range(1, 5):
         ch_base = (q - 1) * 16
+        bx0, by0 = bank_origin[q]
+        bank_parts = []
         for g in range(4):
             chs = [ch_base + g * 4 + k + 1 for k in range(4)]
             cx = sum(pd_pos[c][0] for c in chs) / 4.0
             cy = sum(pd_pos[c][1] for c in chs) / 4.0
             put(f"U_TIA_Q{q}_{g+1}", cx, cy, "BOTTOM", 0.0)
-            put(f"C_TIA_Q{q}_{g+1}P", cx - 3.6, cy - 2.6, "BOTTOM", 0.0)
-            put(f"C_TIA_Q{q}_{g+1}N", cx + 3.6, cy + 2.6, "BOTTOM", 0.0)
-            # Place each channel's 2x 10M + 1.5pF + 330R tightly around its 2x2 quadrant corner
-            offsets = [(-2.4, -1.6), (2.4, -1.6), (2.4, 1.6), (-2.4, 1.6)]
-            for k, ch in enumerate(chs):
-                ox, oy = offsets[k]
-                put(f"R_F{ch:02d}A", cx + ox, cy + oy - 0.9, "BOTTOM", 0.0)
-                put(f"R_F{ch:02d}B", cx + ox, cy + oy + 0.9, "BOTTOM", 0.0)
-                put(f"C_F{ch:02d}", cx + ox * 1.45, cy + oy, "BOTTOM", 90.0)
-                # RISO placed slightly outward toward quadrant MUX
-                out_dx = -1.0 if q in (1, 3) else 1.0
-                put(f"R_ISO{ch:02d}", cx + ox + out_dx * 3.2, cy + oy, "BOTTOM", 0.0)
+            bank_parts.append(f"C_TIA_Q{q}_{g+1}P")
+            bank_parts.append(f"C_TIA_Q{q}_{g+1}N")
+            for ch in chs:
+                bank_parts.extend([f"R_F{ch:02d}A", f"R_F{ch:02d}B", f"C_F{ch:02d}", f"R_ISO{ch:02d}"])
+        # 72 passives per quadrant -> 9 cols x 8 rows at 2.8mm x 2.0mm
+        for idx, des in enumerate(bank_parts):
+            col = idx % 9
+            row = idx // 9
+            put(des, bx0 + col * 2.8, by0 + row * 2.0, "BOTTOM", 0.0)
 
-    # --- 3. Symmetric Quadrant MUX + OPA320 + MCP33131-05 (Top, outside 44..72mm optical window) ---
+    # --- 3. Symmetric Quadrant MUX + OPA320 + MCP33131-05 (Top, outside optical window) ---
     quad_layout = {
         1: {"muxA": (34.0, 42.0), "muxB": (34.0, 52.0), "buf": (24.0, 42.0), "adc": (15.0, 42.0), "dir": -1},
         2: {"muxA": (82.0, 42.0), "muxB": (82.0, 52.0), "buf": (92.0, 42.0), "adc": (101.0, 42.0), "dir": 1},
@@ -102,7 +106,7 @@ def compute_pd64_placement_mm() -> dict[str, dict]:
         put(f"C_ADC{q}_AVDD", ql["adc"][0] + d * 4.5, ql["adc"][1] - 5.5, "TOP", 0.0)
         put(f"C_ADC{q}_DVIO", ql["adc"][0] + d * 4.5, ql["adc"][1] + 5.5, "TOP", 0.0)
 
-    # --- 4. Digital Interface Zone (Top edge Y=15..28 mm) ---
+    # --- 4. Digital Interface Zone (Top edge Y=15..32 mm) ---
     put("J_SPI", 58.0, 15.5, "BOTTOM", 0.0)
     put("U_BUF_SCK", 46.0, 24.5, "TOP", 0.0)
     put("C_BUF_SCK", 46.0, 29.5, "TOP", 0.0)
@@ -121,7 +125,7 @@ def compute_pd64_placement_mm() -> dict[str, dict]:
     put("R_PD_EN0", 86.0, 32.0, "TOP", 0.0)
     put("R_PD_EN1", 90.0, 32.0, "TOP", 0.0)
 
-    # --- 5. Power, Reference & Bias Zone (Bottom edge Y=85..102 mm) ---
+    # --- 5. Power, Reference & Bias Zone (Bottom edge Y=84..103 mm) ---
     put("J1", 22.0, 99.0, "TOP", 0.0)
     put("D_P1", 22.0, 91.5, "TOP", 0.0)
     put("FB1", 28.5, 91.5, "TOP", 0.0)
@@ -172,16 +176,21 @@ def compute_pd64_placement_mm() -> dict[str, dict]:
     return p
 
 
-def build_pd64_pcb(cli: LcedaCli, project_uuid: str, pcb_uuid: str) -> dict:
-    """Import schematic -> PCB, create outline & M6 holes, place all components, add Pin-1 dots, save."""
+def build_pd64_pcb(
+    cli: LcedaCli,
+    project_uuid: str,
+    pcb_uuid: str,
+    schematic_uuid: str | None = None,
+) -> dict:
+    """Import schematic -> 6L PCB, create outline & M6 NPTH holes, place all 486 components, add Pin-1 dots & AGND planes, save."""
     placement = compute_pd64_placement_mm()
     w_mil = mm(116.0)
     h_mil = mm(116.0)
     m6_holes = [
-        (mm(8.0), mm(116.0 - 8.0)),
-        (mm(108.0), mm(116.0 - 8.0)),
-        (mm(8.0), mm(116.0 - 108.0)),
-        (mm(108.0), mm(116.0 - 108.0)),
+        ("MH1", mm(8.0), mm(116.0 - 8.0)),
+        ("MH2", mm(108.0), mm(116.0 - 8.0)),
+        ("MH3", mm(8.0), mm(116.0 - 108.0)),
+        ("MH4", mm(108.0), mm(116.0 - 108.0)),
     ]
     m6_diam = mm(6.5)
     m6_silk_r = mm(5.5)
@@ -190,6 +199,7 @@ def build_pd64_pcb(cli: LcedaCli, project_uuid: str, pcb_uuid: str) -> dict:
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
     const projectUuid = {json.dumps(project_uuid)};
     const pcbUuid = {json.dumps(pcb_uuid)};
+    const schUuid = {json.dumps(schematic_uuid)};
     const placement = {json.dumps(placement)};
     const W = {w_mil}, H = {h_mil};
     const holes = {json.dumps(m6_holes)};
@@ -198,40 +208,95 @@ def build_pd64_pcb(cli: LcedaCli, project_uuid: str, pcb_uuid: str) -> dict:
 
     await eda.dmt_Project.openProject(projectUuid).catch(() => null);
     await sleep(1000);
+
+    // Save schematic first so PCB importChanges sees the latest netlist
+    const schs = await eda.dmt_Schematic.getAllSchematicsInfo();
+    const targetSchUuid = schUuid || (schs && schs[0] ? schs[0].uuid : undefined);
+    if (schs && schs[0] && schs[0].page && schs[0].page[0]) {{
+      await eda.dmt_EditorControl.openDocument(schs[0].page[0].uuid).catch(() => null);
+      await sleep(1000);
+      await eda.sch_Document.save().catch(() => null);
+      await sleep(1000);
+    }}
+
     await eda.dmt_EditorControl.openDocument(pcbUuid);
     await sleep(2000);
 
-    // 1. Import Schematic Changes -> PCB
+    // 1. Set 6-Layer Copper Stackup
+    let layer6Res = null;
+    try {{
+      layer6Res = await eda.pcb_Layer.setTheNumberOfCopperLayers(6);
+    }} catch (e) {{
+      layer6Res = {{ error: String(e) }};
+    }}
+    await sleep(500);
+
+    // 2. Import Schematic Changes -> PCB with force=true to skip GUI confirmation dialogs
     let importRes = null;
     try {{
-      importRes = await eda.pcb_Document.importChanges();
+      importRes = await eda.pcb_Document.importChanges(targetSchUuid, true);
     }} catch (e) {{
       importRes = {{ error: String(e) }};
     }}
     await sleep(3000);
+    let checkComps = (await eda.pcb_PrimitiveComponent.getAll()) || [];
+    if (checkComps.length === 0) {{
+      try {{
+        importRes = await eda.pcb_Document.importChanges(undefined, true);
+      }} catch (e) {{
+        importRes = {{ error: String(e) }};
+      }}
+      await sleep(3000);
+    }}
 
-    // 2. Draw 116x116mm Board Outline (Layer 11 = BOARD_OUTLINE in EPCB_LayerId)
+    // 3. Draw 116x116mm Board Outline (only if not already present)
     const BOARD_OUTLINE = (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.BOARD_OUTLINE) ? EPCB_LayerId.BOARD_OUTLINE : 11;
     const TOP_LAYER = (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.TOP) ? EPCB_LayerId.TOP : 1;
     const BOT_LAYER = (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.BOTTOM) ? EPCB_LayerId.BOTTOM : 2;
     const TOP_SILK = (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.TOP_SILKSCREEN) ? EPCB_LayerId.TOP_SILKSCREEN : 3;
     const BOT_SILK = (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.BOTTOM_SILKSCREEN) ? EPCB_LayerId.BOTTOM_SILKSCREEN : 4;
+    const MULTI_LAYER = (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.MULTI) ? EPCB_LayerId.MULTI : 12;
+    const INNER_1 = (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.INNER_1) ? EPCB_LayerId.INNER_1 : 15;
+    const INNER_3 = (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.INNER_3) ? EPCB_LayerId.INNER_3 : 17;
 
-    const outlineSegs = [
-      [0, 0, W, 0], [W, 0, W, H], [W, H, 0, H], [0, H, 0, 0]
-    ];
-    for (const [x1, y1, x2, y2] of outlineSegs) {{
-      await eda.pcb_PrimitiveLine.create("", BOARD_OUTLINE, x1, y1, x2, y2, 10, false).catch(() => null);
+    // Remove any non-closed Board Outline lines and create a closed Polyline on layer 11 (required by autorouter)
+    const existingLines = (await eda.pcb_PrimitiveLine.getAll()) || [];
+    for (const l of existingLines) {{
+      const ly = l.getState_Layer ? l.getState_Layer() : l.layer;
+      if (ly === BOARD_OUTLINE) {{
+        const lid = l.getState_PrimitiveId ? l.getState_PrimitiveId() : l.primitiveId;
+        if (lid && eda.pcb_PrimitiveLine.delete) {{
+          await eda.pcb_PrimitiveLine.delete(lid).catch(() => null);
+        }}
+      }}
+    }}
+    const existingPolys = (await eda.pcb_PrimitivePolyline.getAll()) || [];
+    const hasClosedOutline = existingPolys.some(pl => (pl.getState_Layer ? pl.getState_Layer() : pl.layer) === BOARD_OUTLINE);
+    if (!hasClosedOutline) {{
+      const outlinePoly = eda.pcb_MathPolygon.createPolygon([0, 0, "L", W, 0, W, H, 0, H, 0, 0]);
+      await eda.pcb_PrimitivePolyline.create("", BOARD_OUTLINE, outlinePoly, 10, false).catch(() => null);
     }}
 
-    // 3. Place 4x M6 (Ø6.5mm NPTH) Mounting Holes + Ø11mm Silkscreen Rings
+    // 4. Place 4x M6 (Ø6.5mm NPTH) Mounting Holes + Ø11mm Silkscreen Rings (skip if already present)
     let holesCreated = 0;
-    for (const [hx, hy] of holes) {{
+    const existingPads = (await eda.pcb_PrimitivePad.getAll()) || [];
+    const existingHoleNums = new Set(existingPads.map(p => String(p.getState_PadNumber ? p.getState_PadNumber() : (p.padNumber || ""))));
+    const PAD_ELLIPSE = (typeof EPCB_PrimitivePadShape !== 'undefined' && EPCB_PrimitivePadShape.ELLIPSE) ? EPCB_PrimitivePadShape.ELLIPSE : "ELLIPSE";
+    const HOLE_ROUND = (typeof EPCB_PrimitivePadHoleType !== 'undefined' && EPCB_PrimitivePadHoleType.ROUND) ? EPCB_PrimitivePadHoleType.ROUND : "ROUND";
+    for (const [hname, hx, hy] of holes) {{
+      if (existingHoleNums.has(hname)) {{
+        holesCreated++;
+        continue;
+      }}
       try {{
-        if (eda.pcb_PrimitiveHole && eda.pcb_PrimitiveHole.create) {{
-          await eda.pcb_PrimitiveHole.create(hx, hy, holeD);
-          holesCreated++;
-        }}
+        const p = await eda.pcb_PrimitivePad.create(
+          MULTI_LAYER, hname, hx, hy, 0,
+          [PAD_ELLIPSE, holeD, holeD],
+          "",
+          [HOLE_ROUND, holeD],
+          0, 0, 0, false
+        );
+        if (p) holesCreated++;
       }} catch (e) {{}}
       try {{
         if (eda.pcb_PrimitiveCircle && eda.pcb_PrimitiveCircle.create) {{
@@ -240,10 +305,10 @@ def build_pd64_pcb(cli: LcedaCli, project_uuid: str, pcb_uuid: str) -> dict:
       }} catch (e) {{}}
     }}
 
-    // 4. Deterministic Placement of all imported components
-    const allComps = await eda.pcb_PrimitiveComponent.getAll();
+    // 5. Deterministic Placement of all imported components
+    const allComps = (await eda.pcb_PrimitiveComponent.getAll()) || [];
     let moved = 0, unmapped = [];
-    for (const comp of (allComps || [])) {{
+    for (const comp of allComps) {{
       const des = comp.getState_Designator ? comp.getState_Designator() : (comp.designator || "");
       const pid = comp.getState_PrimitiveId ? comp.getState_PrimitiveId() : (comp.primitiveId || "");
       const spec = placement[des];
@@ -263,45 +328,191 @@ def build_pd64_pcb(cli: LcedaCli, project_uuid: str, pcb_uuid: str) -> dict:
       }} catch (e) {{}}
     }}
 
-    // 5. External IC Pin-1 Silkscreen Orientation Dots (Ø0.5mm = ~20 mil outside body)
+    // Wait for pad coordinates to settle after bulk placement
+    await sleep(3000);
+
+    // 6. External IC Pin-1 Silkscreen Orientation Dots (Ø0.5mm closed marker outside every IC/connector body)
     let pin1Dots = 0;
-    const allPads = await eda.pcb_PrimitivePad.getAll();
     const icPrefixes = ["U_", "J_"];
-    const seenIc = new Set();
-    for (const pad of (allPads || [])) {{
-      const num = String(pad.getState_PadNumber ? pad.getState_PadNumber() : (pad.padNumber || ""));
-      const des = String(pad.getState_ComponentDesignator ? pad.getState_ComponentDesignator() : (pad.componentDesignator || ""));
-      if (num !== "1" || seenIc.has(des)) continue;
+    for (const comp of allComps) {{
+      const des = comp.getState_Designator ? comp.getState_Designator() : (comp.designator || "");
       if (!icPrefixes.some(p => des.startsWith(p))) continue;
-      seenIc.add(des);
-      const px = pad.getState_X ? pad.getState_X() : pad.x;
-      const py = pad.getState_Y ? pad.getState_Y() : pad.y;
       const spec = placement[des];
-      const silkLayer = (spec && spec.layer === "BOTTOM") ? BOT_SILK : TOP_SILK;
-      // Place dot 45 mil (~1.15mm) outward from Pin 1
-      const dx = (spec && px >= spec.x) ? 45 : -45;
-      const dy = (spec && py >= spec.y) ? 45 : -45;
+      if (!spec) continue;
+      const silkLayer = spec.layer === "BOTTOM" ? BOT_SILK : TOP_SILK;
+      const mx = spec.x - 110; // ~2.8mm outside body corner on Pin-1 side
+      const my = spec.y + 110;
+      const r = 10; // 0.5mm diameter marker
       try {{
-        if (eda.pcb_PrimitiveCircle && eda.pcb_PrimitiveCircle.create) {{
-          await eda.pcb_PrimitiveCircle.create(silkLayer, px + dx, py + dy, 10, 20, false);
-          pin1Dots++;
-        }}
+        const dotPoly = eda.pcb_MathPolygon.createPolygon([mx - r, my, "L", mx, my + r, mx + r, my, mx, my - r, mx - r, my]);
+        const res = await eda.pcb_PrimitivePolyline.create("", silkLayer, dotPoly, 10, false);
+        if (res) pin1Dots++;
       }} catch (e) {{}}
     }}
 
-    // 6. Save PCB
+    // 7. Save after placement, then run ULTRA_FAST autorouting (optimization: 2)
+    await eda.pcb_Document.save().catch(() => null);
+    let routeResult = null;
+    if (allComps.length > 0) {{
+      try {{
+        const started = await eda.pcb_Document.startAutoRouting({{ optimization: 2 }});
+        if (started && started.jobId) {{
+          const jobId = started.jobId;
+          const t0 = Date.now();
+          for (;;) {{
+            const st = await eda.pcb_Document.getAutoJobStatus(jobId);
+            if (!st || st.state === "completed" || st.state === "failed" || st.state === "canceled") {{
+              routeResult = {{ jobId, status: st }};
+              break;
+            }}
+            if (Date.now() - t0 > 180000) {{
+              await eda.pcb_Document.cancelAutoJob(jobId).catch(() => null);
+              routeResult = {{ jobId, status: st, note: "timeout_canceled_180s" }};
+              break;
+            }}
+            await sleep(2000);
+          }}
+        }}
+      }} catch (e) {{
+        routeResult = {{ error: String(e) }};
+      }}
+    }}
+
+    // 8. Add solid AGND Reference Planes on Inner1 (L2) and Inner3 (L4) + rebuild pours
+    let poursCreated = 0;
+    try {{
+      if (eda.pcb_PrimitivePour && eda.pcb_PrimitivePour.create && eda.pcb_MathPolygon && eda.pcb_MathPolygon.createPolygon) {{
+        const margin = 20;
+        const poly = eda.pcb_MathPolygon.createPolygon(["R", margin, H - margin, W - 2 * margin, H - 2 * margin, 0, 0]);
+        for (const [pname, layerId] of [["AGND_IN1", INNER_1], ["AGND_IN3", INNER_3]]) {{
+          const pour = await eda.pcb_PrimitivePour.create("AGND", layerId, poly, "solid", false, pname, 1, 10, false).catch(() => null);
+          if (pour) poursCreated++;
+        }}
+        if (eda.pcb_PrimitivePour.rebuildAll) {{
+          await eda.pcb_PrimitivePour.rebuildAll().catch(() => null);
+        }}
+      }}
+    }} catch (e) {{}}
+
+    // 9. Save PCB & zoom to board outline
     const saved = await eda.pcb_Document.save().catch(e => ({{ error: String(e) }}));
     await eda.pcb_Document.zoomToBoardOutline().catch(() => null);
 
     return {{
+      targetSchUuid,
+      layer6Res,
       importRes,
-      totalPcbComponents: (allComps || []).length,
+      totalPcbComponents: allComps.length,
       placedComponents: moved,
       unmappedCount: unmapped.length,
       unmappedSample: unmapped.slice(0, 10),
       holesCreated,
       pin1Dots,
+      routeResult,
+      poursCreated,
       saved
     }};
     """
-    return cli.invoke(js, timeout=300)
+    return cli.invoke(js, timeout=420)
+
+
+def finalize_pd64_pcb_chunked(
+    cli: LcedaCli,
+    project_uuid: str,
+    pcb_uuid: str,
+) -> dict:
+    """Chunked (<30s per invoke) PCB finalization: verify/finish autoroute, rebuild AGND inner planes, save."""
+    import time
+
+    w_mil = mm(116.0)
+    h_mil = mm(116.0)
+
+    # Chunk 1: Check current board state (components, copper lines, vias, active auto-route)
+    state = cli.invoke(f"""
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    await eda.dmt_EditorControl.openDocument({json.dumps(pcb_uuid)}).catch(() => null);
+    await sleep(1500);
+    const comps = (await eda.pcb_PrimitiveComponent.getAll()) || [];
+    const lines = (await eda.pcb_PrimitiveLine.getAll()) || [];
+    const vias = (await eda.pcb_PrimitiveVia.getAll()) || [];
+    const polys = (await eda.pcb_PrimitivePolyline.getAll()) || [];
+    const pours = (eda.pcb_PrimitivePour && eda.pcb_PrimitivePour.getAll) ? ((await eda.pcb_PrimitivePour.getAll()) || []) : [];
+    const copperLines = lines.filter(l => {{
+      const ly = l.getState_Layer ? l.getState_Layer() : l.layer;
+      return ly === 1 || ly === 2 || (ly >= 15 && ly <= 46);
+    }});
+    return {{
+      components: comps.length,
+      copperLines: copperLines.length,
+      vias: vias.length,
+      polylines: polys.length,
+      pours: pours.length
+    }};
+    """, timeout=45)
+
+    route_info = {"skipped": True, "reason": "already_routed"}
+    if state.get("copperLines", 0) < 50 and state.get("components", 0) > 0:
+        # Chunk 2: Start ULTRA_FAST autorouting and poll with short 5s invokes (never exceeds 60s IPC budget)
+        start_res = cli.invoke("""
+        try {
+          const started = await eda.pcb_Document.startAutoRouting({ optimization: 2 });
+          return started || { error: "no_jobId" };
+        } catch (e) {
+          return { error: String(e) };
+        }
+        """, timeout=45)
+        job_id = start_res.get("jobId") if isinstance(start_res, dict) else None
+        if job_id:
+            t0 = time.time()
+            last_st = None
+            while time.time() - t0 < 240:
+                time.sleep(4)
+                st = cli.invoke(f"""
+                return await eda.pcb_Document.getAutoJobStatus({json.dumps(job_id)});
+                """, timeout=30)
+                last_st = st
+                if not st or st.get("state") in ("completed", "failed", "canceled"):
+                    break
+            else:
+                cli.invoke(f"await eda.pcb_Document.cancelAutoJob({json.dumps(job_id)}).catch(() => null); return true;", timeout=30)
+                last_st = {"state": "timeout_canceled_240s", "last": last_st}
+            route_info = {"jobId": job_id, "status": last_st}
+        else:
+            route_info = {"start_res": start_res}
+
+    # Chunk 3: Ensure AGND inner reference planes (In1=15, In3=17) & rebuild pours & save
+    pour_res = cli.invoke(f"""
+    const W = {w_mil}, H = {h_mil};
+    const INNER_1 = (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.INNER_1) ? EPCB_LayerId.INNER_1 : 15;
+    const INNER_3 = (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.INNER_3) ? EPCB_LayerId.INNER_3 : 17;
+    let poursCreated = 0;
+    const existingPours = (eda.pcb_PrimitivePour && eda.pcb_PrimitivePour.getAll) ? ((await eda.pcb_PrimitivePour.getAll()) || []) : [];
+    if (existingPours.length < 2 && eda.pcb_PrimitivePour && eda.pcb_PrimitivePour.create && eda.pcb_MathPolygon) {{
+      const margin = 20;
+      const poly = eda.pcb_MathPolygon.createPolygon(["R", margin, H - margin, W - 2 * margin, H - 2 * margin, 0, 0]);
+      for (const [pname, layerId] of [["AGND_IN1", INNER_1], ["AGND_IN3", INNER_3]]) {{
+        const pour = await eda.pcb_PrimitivePour.create("AGND", layerId, poly, "solid", false, pname, 1, 10, false).catch(() => null);
+        if (pour) poursCreated++;
+      }}
+    }}
+    if (eda.pcb_PrimitivePour && eda.pcb_PrimitivePour.rebuildAll) {{
+      await eda.pcb_PrimitivePour.rebuildAll().catch(() => null);
+    }}
+    const saved = await eda.pcb_Document.save().catch(e => ({{ error: String(e) }}));
+    await eda.pcb_Document.zoomToBoardOutline().catch(() => null);
+    const lines = (await eda.pcb_PrimitiveLine.getAll()) || [];
+    const vias = (await eda.pcb_PrimitiveVia.getAll()) || [];
+    const copperLines = lines.filter(l => {{
+      const ly = l.getState_Layer ? l.getState_Layer() : l.layer;
+      return ly === 1 || ly === 2 || (ly >= 15 && ly <= 46);
+    }});
+    return {{
+      existingPours: existingPours.length,
+      poursCreated,
+      copperLinesAfter: copperLines.length,
+      viasAfter: vias.length,
+      saved
+    }};
+    """, timeout=45)
+
+    return {"initialState": state, "routeInfo": route_info, "pourAndSave": pour_res}

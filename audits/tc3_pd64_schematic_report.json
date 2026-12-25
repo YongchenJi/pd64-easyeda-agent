@@ -1,0 +1,102 @@
+{
+  "project": {
+    "projectUuid": "bb04aace9ec64b5a8f8ceba3a80793b3",
+    "boardName": "Board1",
+    "schematicUuid": "fc0662746a5bfcb5",
+    "schematicName": "Schematic1",
+    "pcbUuid": "580ec89a5cf8ed7b",
+    "pcbName": "PCB1",
+    "pages": [
+      {
+        "name": "P1",
+        "uuid": "921c061c08cd5110"
+      },
+      {
+        "name": "P2",
+        "uuid": "9be48a266fcc5087"
+      },
+      {
+        "name": "P3",
+        "uuid": "2340f5a42cb2396b"
+      },
+      {
+        "name": "P4",
+        "uuid": "dbe685a87deac27f"
+      },
+      {
+        "name": "P5",
+        "uuid": "b5011dbcbed526a7"
+      },
+      {
+        "name": "P6",
+        "uuid": "3ad5c0a4ba5f7a76"
+      }
+    ]
+  },
+  "summary": {
+    "total_sheets": 6,
+    "total_components": 486,
+    "total_wires": 1386,
+    "total_errors": 0
+  },
+  "pages": [
+    {
+      "page": "P1",
+      "placed": 38,
+      "wires": 109,
+      "no_connects": 0,
+      "errors": []
+    },
+    {
+      "page": "P2",
+      "placed": 28,
+      "wires": 97,
+      "no_connects": 0,
+      "errors": []
+    },
+    {
+      "page": "P3",
+      "placed": 105,
+      "wires": 295,
+      "no_connects": 0,
+      "errors": []
+    },
+    {
+      "page": "P4",
+      "placed": 105,
+      "wires": 295,
+      "no_connects": 0,
+      "errors": []
+    },
+    {
+      "page": "P5",
+      "placed": 105,
+      "wires": 295,
+      "no_connects": 0,
+      "errors": []
+    },
+    {
+      "page": "P6",
+      "placed": 105,
+      "wires": 295,
+      "no_connects": 0,
+      "errors": []
+    }
+  ],
+  "verification": {
+    "persist": {
+      "ok": true,
+      "value": {
+        "notApplicable": true,
+        "waitedMs": 0
+      }
+    },
+    "consistent": {
+      "ok": true,
+      "timeout": false,
+      "startTime": 1798177429450,
+      "endTime": 1798177430930
+    },
+    "drc": false
+  }
+}

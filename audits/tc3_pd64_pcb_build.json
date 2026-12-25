@@ -1,0 +1,33 @@
+{
+  "save": {
+    "pcbUuid": "580ec89a5cf8ed7b",
+    "rebuilt": false,
+    "saved": true
+  },
+  "counts": {
+    "components": 486,
+    "pads": 1431,
+    "copperLines": 0,
+    "vias": 0,
+    "ratlines": 200,
+    "activeICsAndConns": 43
+  },
+  "drcSummary": [
+    {
+      "name": "Connection Error",
+      "count": 1384
+    }
+  ],
+  "gatePadClr": {
+    "pass": true,
+    "min_cross_designator_clearance_mil": null,
+    "min_cross_designator_clearance_mm": null,
+    "violation_count": 0,
+    "violations_sample": []
+  },
+  "gateAngle01": {
+    "pass": true,
+    "violation_count": 0,
+    "violations_sample": []
+  }
+}
