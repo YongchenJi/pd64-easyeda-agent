@@ -2,3 +2,11 @@ __pycache__/
 *.pyc
 .DS_Store
 ProPrj_*.epro2
+work/*.kicad_pcb
+work/*.kicad_pro
+work/*.kicad_prl
+work/*.kipi-setup.yml
+work/*.json
+work/fyta_report/
+work/kipi_report/
+work/

@@ -30,17 +30,23 @@ def main() -> int:
     project_uuid = sch_rep["project"]["projectUuid"]
     pcb_uuid = sch_rep["project"]["pcbUuid"]
 
-    # 1. Thermal copper islands (priority=1 on TOP) for LDOs & Power rails
+    # 1. Thermal copper islands (priority=1..9 on TOP) for LDOs & Power rails
+    # Verified against live PCB pads & fab/PD64_EasyEDA_Rev1_PCB.tel:
+    #   U_LDO_P   -> VDD_TIA_2V80
+    #   U_LDO_N   -> VSS_TIA_N2V10
+    #   U_LDO_4V0 -> VDD_BUF_2V74   (NOT VDD_4V0)
+    #   U_LDO_3V3 -> VDD_3V3_ADC    (NOT VDD_3V3)
+    #   U_LDO_1V8 -> VDD_1V8_ADC    (NOT VDD_1V8)
     thermal_pours = [
         # (name, net, layer_key, x_mm, y_mm, w_mm, h_mm, priority)
         ("TH_LDO_P_OUT", "VDD_TIA_2V80", "TOP", 46.5, 97.5, 11.0, 9.0, 1),
-        ("TH_LDO_N_OUT", "VSS_TIA_N2V10", "TOP", 69.5, 97.5, 11.0, 9.0, 1),
-        ("TH_LDO_4V0_OUT", "VDD_4V0", "TOP", 52.0, 84.5, 10.0, 8.0, 1),
-        ("TH_LDO_3V3_OUT", "VDD_3V3", "TOP", 37.5, 84.5, 9.0, 7.0, 1),
-        ("TH_LDO_1V8_OUT", "VDD_1V8", "TOP", 82.0, 24.5, 9.0, 7.0, 1),
-        # Full-board solid AGND pours on TOP (priority=10), BOTTOM (priority=10), INNER_1 (priority=1), INNER_3 (priority=1)
-        ("AGND_TOP", "AGND", "TOP", 58.0, 58.0, 114.4, 114.4, 10),
-        ("AGND_BOT", "AGND", "BOTTOM", 58.0, 58.0, 114.4, 114.4, 10),
+        ("TH_LDO_N_OUT", "VSS_TIA_N2V10", "TOP", 69.5, 97.5, 11.0, 9.0, 3),
+        ("TH_LDO_4V0_OUT", "VDD_BUF_2V74", "TOP", 52.0, 84.5, 10.0, 8.0, 5),
+        ("TH_LDO_3V3_OUT", "VDD_3V3_ADC", "TOP", 37.5, 84.5, 9.0, 7.0, 7),
+        ("TH_LDO_1V8_OUT", "VDD_1V8_ADC", "TOP", 82.0, 24.5, 9.0, 7.0, 9),
+        # Full-board solid AGND pours on TOP (priority=11), BOTTOM (priority=1), INNER_1 (priority=1), INNER_3 (priority=1)
+        ("AGND_TOP", "AGND", "TOP", 58.0, 58.0, 114.4, 114.4, 11),
+        ("AGND_BOT", "AGND", "BOTTOM", 58.0, 58.0, 114.4, 114.4, 1),
         ("AGND_IN1", "AGND", "INNER_1", 58.0, 58.0, 114.4, 114.4, 1),
         ("AGND_IN3", "AGND", "INNER_3", 58.0, 58.0, 114.4, 114.4, 1),
     ]
@@ -49,13 +55,31 @@ def main() -> int:
         for (n, net, lk, x, y, w, h, pri) in thermal_pours
     ]
 
-    # 2. Thermal & AGND stitching vias (0.35mm OD / 0.20mm drill -> 14mil / 8mil, JLCPCB 6L free POFV)
+    # 2. MSOP-EP 2x2 POFV thermal vias (0.20mm drill / 0.35mm OD -> 8mil / 14mil, JLCPCB 6L free POFV)
+    # Placed strictly inside each exposed pad and clear of all inner-layer traces:
+    #   U_LDO_P.11   (AGND)   center (44.00, 97.50) mm -> (1732.3, 728.4) mil
+    #   U_LDO_4V0.11 (AGND)   center (50.00, 84.50) mm -> (1968.5, 1240.2) mil (shifted +Y clear of L18 VREF_2V50)
+    #   U_LDO_N.13   (N5V_IN) center (72.00, 97.54) mm -> (2834.7, 726.9) mil (shifted -X clear of L15 SET_LDO_N)
+    ep_thermal_vias = [
+        {"net": "AGND", "x": 1714.3, "y": 712.4, "drill": 8.0, "od": 14.0},
+        {"net": "AGND", "x": 1750.3, "y": 712.4, "drill": 8.0, "od": 14.0},
+        {"net": "AGND", "x": 1714.3, "y": 744.4, "drill": 8.0, "od": 14.0},
+        {"net": "AGND", "x": 1750.3, "y": 744.4, "drill": 8.0, "od": 14.0},
+        {"net": "AGND", "x": 1951.5, "y": 1242.0, "drill": 8.0, "od": 14.0},
+        {"net": "AGND", "x": 1983.5, "y": 1242.0, "drill": 8.0, "od": 14.0},
+        {"net": "AGND", "x": 1951.5, "y": 1266.0, "drill": 8.0, "od": 14.0},
+        {"net": "AGND", "x": 1983.5, "y": 1266.0, "drill": 8.0, "od": 14.0},
+        {"net": "N5V_IN", "x": 2806.0, "y": 711.9, "drill": 8.0, "od": 14.0},
+        {"net": "N5V_IN", "x": 2844.0, "y": 711.9, "drill": 8.0, "od": 14.0},
+        {"net": "N5V_IN", "x": 2806.0, "y": 741.9, "drill": 8.0, "od": 14.0},
+        {"net": "N5V_IN", "x": 2844.0, "y": 741.9, "drill": 8.0, "od": 14.0},
+    ]
+
+    # 3. Board perimeter EMI AGND via fence (avoiding M6 corners)
     agnd_vias_mm = []
-    # LDO thermal via clusters (around U_LDO_P, U_LDO_N, U_LDO_4V0, U_LDO_3V3, U_LDO_1V8)
     for (lx, ly) in [(44.0, 97.5), (72.0, 97.5), (50.0, 84.5), (36.0, 84.5), (80.0, 24.5)]:
         for dx, dy in [(-3.2, -3.2), (3.2, -3.2), (-3.2, 3.2), (3.2, 3.2)]:
             agnd_vias_mm.append((lx + dx, ly + dy))
-    # Board perimeter EMI AGND via fence (avoiding M6 corners)
     for pos in [20.0, 32.0, 44.0, 58.0, 72.0, 84.0, 96.0]:
         agnd_vias_mm.append((pos, 3.0))
         agnd_vias_mm.append((pos, 113.0))
@@ -107,6 +131,29 @@ def main() -> int:
       INNER_3: (typeof EPCB_LayerId !== 'undefined' && EPCB_LayerId.INNER_3) ? EPCB_LayerId.INNER_3 : 17,
     }};
 
+    // Mandatory pre-flight live PCB pad netlist existence check:
+    // Abort immediately if ANY requested pour or thermal-via net does not exist on live PCB pads
+    // (forbids silent creation of empty pours on mistyped net names!).
+    const livePads = (await eda.pcb_PrimitivePad.getAll()) || [];
+    const liveNets = new Set();
+    for (const p of livePads) {{
+      const n = String(p.getState_Net ? p.getState_Net() : (p.net || "")).trim();
+      if (n) liveNets.add(n);
+    }}
+    const pourSpecs = {json.dumps(pour_specs)};
+    const epViasList = {json.dumps(ep_thermal_vias)};
+    const missingNets = [];
+    for (const sp of pourSpecs) {{
+      if (!liveNets.has(sp.net)) missingNets.push(`pour:${{sp.name}}->${{sp.net}}`);
+    }}
+    for (const v of epViasList) {{
+      if (!liveNets.has(v.net)) missingNets.push(`ep_via->${{v.net}}`);
+    }}
+    if (!liveNets.has("PD_BIAS")) missingNets.push("star->PD_BIAS");
+    if (missingNets.length > 0) {{
+      throw new Error("NETLIST_VALIDATION_FAILED: Missing nets on live PCB pads (refusing to create empty pours): " + missingNets.join(", "));
+    }}
+
     // Remove any old un-rebuilt pours to avoid duplicates
     let deletedOldPours = 0;
     try {{
@@ -118,7 +165,6 @@ def main() -> int:
     }} catch (e) {{}}
 
     // Create TOP/BOTTOM/Inner AGND pours + LDO Thermal Copper Islands
-    const pourSpecs = {json.dumps(pour_specs)};
     let poursCreated = 0;
     for (const sp of pourSpecs) {{
       try {{
@@ -127,6 +173,15 @@ def main() -> int:
           sp.net, L[sp.layerKey], poly, (typeof EPCB_PrimitivePourFillMethod !== "undefined" && EPCB_PrimitivePourFillMethod.SOLID) ? EPCB_PrimitivePourFillMethod.SOLID : "solid", false, sp.name, sp.priority, 10, false
         );
         if (p) poursCreated++;
+      }} catch (e) {{ if (errors.length < 6) errors.push(String(e)); }}
+    }}
+
+    // Add 3x (2x2) MSOP-EP POFV thermal vias (0.20mm drill / 0.35mm OD -> 8/14 mil)
+    let epViasAdded = 0;
+    for (const ev of epViasList) {{
+      try {{
+        const v = await eda.pcb_PrimitiveVia.create(ev.net, ev.x, ev.y, ev.drill, ev.od);
+        if (v) epViasAdded++;
       }} catch (e) {{ if (errors.length < 6) errors.push(String(e)); }}
     }}
 
@@ -157,7 +212,7 @@ def main() -> int:
       }} catch (e) {{ if (errors.length < 6) errors.push(String(e)); }}
     }}
 
-    return {{ tabPcb, deletedOldPours, poursCreated, starLines, starVias, agndVias, errors }};
+    return {{ tabPcb, liveNetCount: liveNets.size, deletedOldPours, poursCreated, epViasAdded, starLines, starVias, agndVias, errors }};
     """, timeout=50)
     print("ADDED:", json.dumps(res_add), flush=True)
 
