@@ -27,6 +27,7 @@ def rect_poly(x_mm: float, y_mm_top: float, w_mm: float, h_mm: float) -> list:
 def main() -> int:
     cli = LcedaCli()
     sch_rep = json.loads((ROOT / "audits" / "tc3_pd64_schematic_report.json").read_text(encoding="utf-8"))
+    project_uuid = sch_rep["project"]["projectUuid"]
     pcb_uuid = sch_rep["project"]["pcbUuid"]
 
     # 1. Thermal copper islands (priority=1 on TOP) for LDOs & Power rails
@@ -86,6 +87,8 @@ def main() -> int:
     print("=== [1/3] Adding AGND pours, LDO thermal copper islands, thermal vias & PD_BIAS star backbone ===", flush=True)
     res_add = cli.invoke(f"""
     const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+    await eda.dmt_Project.openProject({json.dumps(project_uuid)}).catch(() => null);
+    await sleep(2000);
     const tabPcb = await eda.dmt_EditorControl.openDocument({json.dumps(pcb_uuid)}).catch(() => null);
     if (tabPcb) {{
       await eda.dmt_EditorControl.activateDocument(tabPcb).catch(() => null);
@@ -121,7 +124,7 @@ def main() -> int:
       try {{
         const poly = eda.pcb_MathPolygon.createPolygon(sp.poly);
         const p = await eda.pcb_PrimitivePour.create(
-          sp.net, L[sp.layerKey], poly, "solid", false, sp.name, sp.priority, 10, false
+          sp.net, L[sp.layerKey], poly, (typeof EPCB_PrimitivePourFillMethod !== "undefined" && EPCB_PrimitivePourFillMethod.SOLID) ? EPCB_PrimitivePourFillMethod.SOLID : "solid", false, sp.name, sp.priority, 10, false
         );
         if (p) poursCreated++;
       }} catch (e) {{ if (errors.length < 6) errors.push(String(e)); }}

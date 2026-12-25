@@ -2,7 +2,7 @@
   "layoutMode": "analog_tight_4x4_routed_poured_thermal_star",
   "added": {
     "tabPcb": "580ec89a5cf8ed7b@bb04aace9ec64b5a8f8ceba3a80793b3",
-    "deletedOldPours": 4,
+    "deletedOldPours": 9,
     "poursCreated": 9,
     "starLines": 7,
     "starVias": 5,
@@ -18,22 +18,22 @@
     "components": 486,
     "pads": 1431,
     "copperLines": 7,
-    "vias": 53,
+    "vias": 106,
     "ratlines": 200,
     "activeICsAndConns": 43
   },
   "drcSummary": [
     {
       "name": "Clearance Error",
-      "count": 8
+      "count": 69
     },
     {
       "name": "Physical Error",
-      "count": 53
+      "count": 106
     },
     {
       "name": "Connection Error",
-      "count": 1276
+      "count": 1278
     },
     {
       "name": "Netlist Error",
