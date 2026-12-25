@@ -1,15 +1,17 @@
 {
-  "schema_version": "easyeda-pcb-audit/2.0-11gates",
+  "schema_version": "easyeda-pcb-audit/3.0-14gates-tia",
+  "tia_audit_enabled": true,
   "all_pass": true,
-  "gates_passed": 11,
-  "gates_total": 11,
+  "gates_passed": 14,
+  "gates_total": 14,
   "counts": {
     "components": 486,
     "pads": 1431,
     "componentPads": 1427,
-    "copperLines": 4941,
-    "vias": 723,
+    "copperLines": 3908,
+    "vias": 588,
     "pours": 9,
+    "regions": 128,
     "ratlines": 0,
     "activeICsAndConns": 45,
     "pin1SilkDots": 45
@@ -24,8 +26,8 @@
     "GATE-PAD-CLR": {
       "pass": true,
       "pads_checked": 1427,
-      "min_cross_designator_clearance_mil": 14.9,
-      "min_cross_designator_clearance_mm": 0.3785,
+      "min_cross_designator_clearance_mil": 18.2,
+      "min_cross_designator_clearance_mm": 0.4623,
       "violation_count": 0,
       "violations_sample": []
     },
@@ -37,7 +39,7 @@
       "pours": [
         {
           "id": "abc5e9c1495ced1f",
-          "name": "",
+          "name": "TH_LDO_P_OUT",
           "net": "VDD_TIA_2V80",
           "layer": 1,
           "exists_in_pad_netlist": true,
@@ -45,7 +47,7 @@
         },
         {
           "id": "b4e8b52c1079f599",
-          "name": "",
+          "name": "AGND_IN3",
           "net": "AGND",
           "layer": 17,
           "exists_in_pad_netlist": true,
@@ -53,7 +55,7 @@
         },
         {
           "id": "f3454687be5cb343",
-          "name": "",
+          "name": "AGND_IN1",
           "net": "AGND",
           "layer": 15,
           "exists_in_pad_netlist": true,
@@ -61,7 +63,7 @@
         },
         {
           "id": "606833be59e1e04b",
-          "name": "",
+          "name": "AGND_BOT",
           "net": "AGND",
           "layer": 2,
           "exists_in_pad_netlist": true,
@@ -69,7 +71,7 @@
         },
         {
           "id": "bc162e19d145a98a",
-          "name": "",
+          "name": "TH_LDO_N_OUT",
           "net": "VSS_TIA_N2V10",
           "layer": 1,
           "exists_in_pad_netlist": true,
@@ -77,7 +79,7 @@
         },
         {
           "id": "0c1cdb51b4f1108f",
-          "name": "",
+          "name": "TH_LDO_4V0_OUT",
           "net": "VDD_BUF_2V74",
           "layer": 1,
           "exists_in_pad_netlist": true,
@@ -85,7 +87,7 @@
         },
         {
           "id": "b1a8259f3884d032",
-          "name": "",
+          "name": "TH_LDO_3V3_OUT",
           "net": "VDD_3V3_ADC",
           "layer": 1,
           "exists_in_pad_netlist": true,
@@ -93,7 +95,7 @@
         },
         {
           "id": "53d8d4b34e2a7f6b",
-          "name": "",
+          "name": "TH_LDO_1V8_OUT",
           "net": "VDD_1V8_ADC",
           "layer": 1,
           "exists_in_pad_netlist": true,
@@ -101,7 +103,7 @@
         },
         {
           "id": "0ce82aa3f176c7f7",
-          "name": "",
+          "name": "AGND_TOP",
           "net": "AGND",
           "layer": 1,
           "exists_in_pad_netlist": true,
@@ -129,7 +131,7 @@
       "inner_plane_nets": [
         "AGND"
       ],
-      "outer_branches_checked": 22,
+      "outer_branches_checked": 54,
       "max_outer_branch_mm": 3.42,
       "violation_count": 0,
       "violations_sample": []
@@ -176,7 +178,7 @@
         }
       ],
       "decaps_checked": 74,
-      "decaps_le_1p5mm": 65,
+      "decaps_le_1p5mm": 69,
       "max_decap_gnd_via_mm": 3.082,
       "error_count": 0,
       "warn_count": 0,
@@ -186,12 +188,12 @@
     "GATE-VIA-01": {
       "pass": true,
       "error_count": 0,
-      "warn_count": 13,
+      "warn_count": 4,
       "errors_sample": []
     },
     "GATE-DETOUR-01": {
       "pass": true,
-      "max_ratio_seen": 1.92,
+      "max_ratio_seen": 1.82,
       "violation_count": 0,
       "violations": []
     },
@@ -211,7 +213,7 @@
           18
         ]
       ],
-      "warn_count": 1,
+      "warn_count": 4,
       "warnings": [
         {
           "layers": [
@@ -221,6 +223,33 @@
           "net_a": "MUX_A2",
           "net_b": "SPI_SCK_Q3",
           "overlap_mm": 9.26
+        },
+        {
+          "layers": [
+            16,
+            17
+          ],
+          "net_a": "MUX_IN_57",
+          "net_b": "MUX_IN_58",
+          "overlap_mm": 8.8
+        },
+        {
+          "layers": [
+            17,
+            18
+          ],
+          "net_a": "MUX_A0",
+          "net_b": "PD_BIAS",
+          "overlap_mm": 7.04
+        },
+        {
+          "layers": [
+            17,
+            18
+          ],
+          "net_a": "MUX_IN_25",
+          "net_b": "V_BIAS_MID",
+          "overlap_mm": 5.6
         }
       ]
     },
@@ -230,6 +259,42 @@
       "silk_dots_found": 45,
       "missing_count": 0,
       "missing_designators": []
+    },
+    "GATE-TIA-SUM": {
+      "pass": true,
+      "channels_checked": 64,
+      "channels_via_eq_1": 64,
+      "channels_entering_inner": 0,
+      "min_length_mm": 5.76,
+      "median_length_mm": 10.89,
+      "max_length_mm": 16.18,
+      "thresholds_mm": {
+        "median_max": 14.0,
+        "single_max": 18.0
+      },
+      "violation_count": 0,
+      "vias_ne_1_sample": [],
+      "inner_layer_sample": [],
+      "over_max_sample": []
+    },
+    "GATE-TIA-GUARD": {
+      "pass": true,
+      "tia_ics_checked": 16,
+      "ics_with_center_star_via": 16,
+      "ics_with_4_radial_arms": 16,
+      "ics_with_4_guard_rails": 16,
+      "violation_count": 0,
+      "violations_sample": []
+    },
+    "GATE-TIA-KEEPOUT": {
+      "pass": true,
+      "channels_checked": 64,
+      "bcu_keepout_regions": 64,
+      "in1_keepout_regions": 64,
+      "bcu_channels_covered": 64,
+      "in1_channels_covered": 64,
+      "violation_count": 0,
+      "violations_sample": []
     }
   }
 }

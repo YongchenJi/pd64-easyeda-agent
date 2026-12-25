@@ -135,6 +135,24 @@ class LcedaCli:
         res = self.run_json(["invoke", "--session", sid, "--code", js_code], timeout=timeout)
         return res.get("value")
 
+    def invoke_file(self, js_code: str, session_id: Optional[str] = None, timeout: Optional[int] = None) -> Any:
+        import tempfile
+        sid = session_id or self.ensure_session()
+        fd, tmp_path = tempfile.mkstemp(prefix="lceda_cli_", suffix=".js")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(js_code)
+            res = self.run_json(
+                ["invoke", "--session", sid, "--code-file", tmp_path, "--timeout", str(int((timeout or self.timeout) * 1000))],
+                timeout=(timeout or self.timeout) + 15,
+            )
+            return res.get("value")
+        finally:
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
     def doc_api(
         self,
         class_name: Optional[str] = None,
