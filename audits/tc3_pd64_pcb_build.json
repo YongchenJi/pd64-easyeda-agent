@@ -1,26 +1,34 @@
 {
-  "layoutMode": "analog_tight_4x4_routed_poured_stars_chamfered",
+  "schema_version": "easyeda-pcb-audit/2.0-11gates",
+  "layoutMode": "analog_tight_4x4_6l_round2_signoff",
+  "allPass": true,
+  "gatesPassed": 11,
+  "gatesTotal": 11,
   "save": {
+    "projectUuid": "ace162ecfaa8c22447ba79969f4a189500865a08ef4f7db66fa078a82a0ed90a",
+    "projectName": "PD64_EasyEDA_Rev1_77131",
     "pcbUuid": "580ec89a5cf8ed7b",
     "rebuiltCount": 9,
     "rebuildErr": null,
-    "saved": true
+    "saved": true,
+    "reloaded": true
   },
   "counts": {
     "components": 486,
     "pads": 1431,
     "componentPads": 1427,
-    "copperLines": 5823,
-    "vias": 622,
+    "copperLines": 4941,
+    "vias": 723,
     "pours": 9,
     "ratlines": 0,
-    "activeICsAndConns": 43,
-    "pin1SilkDots": 43
+    "activeICsAndConns": 45,
+    "pin1SilkDots": 45
   },
   "drcSummary": [],
   "gateDrc": {
     "pass": true,
-    "total_errors": 0
+    "total_errors": 0,
+    "ratlines": 0
   },
   "gatePadClr": {
     "pass": true,
@@ -30,138 +38,205 @@
     "violation_count": 0,
     "violations_sample": []
   },
-  "gateAngle01": {
-    "pass": false,
-    "violation_count": 71,
-    "free_deg2_bends": 1,
-    "sum_tia_violations": 24,
-    "violations_sample": [
+  "gateNetExist": {
+    "pass": true,
+    "pours_checked": 9,
+    "live_pad_nets": 325,
+    "violation_count": 0,
+    "pours": [
       {
-        "net": "AGND",
+        "id": "abc5e9c1495ced1f",
+        "name": "",
+        "net": "VDD_TIA_2V80",
         "layer": 1,
-        "x": 3996,
-        "y": 1603,
-        "angle_deg": 93.4,
-        "degree": 3
+        "exists_in_pad_netlist": true,
+        "area": -1.0
       },
       {
+        "id": "b4e8b52c1079f599",
+        "name": "",
+        "net": "AGND",
+        "layer": 17,
+        "exists_in_pad_netlist": true,
+        "area": -1.0
+      },
+      {
+        "id": "f3454687be5cb343",
+        "name": "",
+        "net": "AGND",
+        "layer": 15,
+        "exists_in_pad_netlist": true,
+        "area": -1.0
+      },
+      {
+        "id": "606833be59e1e04b",
+        "name": "",
+        "net": "AGND",
+        "layer": 2,
+        "exists_in_pad_netlist": true,
+        "area": -1.0
+      },
+      {
+        "id": "bc162e19d145a98a",
+        "name": "",
+        "net": "VSS_TIA_N2V10",
+        "layer": 1,
+        "exists_in_pad_netlist": true,
+        "area": -1.0
+      },
+      {
+        "id": "0c1cdb51b4f1108f",
+        "name": "",
+        "net": "VDD_BUF_2V74",
+        "layer": 1,
+        "exists_in_pad_netlist": true,
+        "area": -1.0
+      },
+      {
+        "id": "b1a8259f3884d032",
+        "name": "",
         "net": "VDD_3V3_ADC",
         "layer": 1,
-        "x": 4024,
-        "y": 2697,
-        "angle_deg": 90.0,
-        "degree": 3
+        "exists_in_pad_netlist": true,
+        "area": -1.0
       },
       {
-        "net": "V_BIAS_MID",
-        "layer": 2,
-        "x": 3203,
-        "y": 3117,
-        "angle_deg": 90.0,
-        "degree": 3
+        "id": "53d8d4b34e2a7f6b",
+        "name": "",
+        "net": "VDD_1V8_ADC",
+        "layer": 1,
+        "exists_in_pad_netlist": true,
+        "area": -1.0
       },
       {
-        "net": "V_BIAS_MID",
-        "layer": 2,
-        "x": 3203,
-        "y": 3117,
-        "angle_deg": 90.0,
-        "degree": 3
-      },
-      {
-        "net": "V_BIAS_MID",
-        "layer": 2,
-        "x": 1994,
-        "y": 3117,
-        "angle_deg": 90.0,
-        "degree": 3
-      },
-      {
-        "net": "V_BIAS_MID",
-        "layer": 2,
-        "x": 2574,
-        "y": 3117,
-        "angle_deg": 91.9,
-        "degree": 3
-      },
-      {
-        "net": "TIA_OUT_06",
-        "layer": 2,
-        "x": 1792,
-        "y": 2933,
-        "angle_deg": 90.0,
-        "degree": 3
-      },
-      {
-        "net": "TIA_OUT_06",
-        "layer": 2,
-        "x": 1792,
-        "y": 2933,
-        "angle_deg": 86.2,
-        "degree": 3
-      },
-      {
-        "net": "SUM_CH41",
-        "layer": 2,
-        "x": 1190,
-        "y": 1581,
-        "angle_deg": 90.0,
-        "degree": 3
-      },
-      {
-        "net": "SUM_CH41",
-        "layer": 2,
-        "x": 1190,
-        "y": 1581,
-        "angle_deg": 90.0,
-        "degree": 3
-      },
-      {
-        "net": "SUM_CH27",
-        "layer": 2,
-        "x": 2774,
-        "y": 2445,
-        "angle_deg": 90.5,
-        "degree": 2
-      },
-      {
-        "net": "SUM_CH30",
-        "layer": 2,
-        "x": 3018,
-        "y": 2504,
-        "angle_deg": 45.0,
-        "degree": 2
-      },
-      {
+        "id": "0ce82aa3f176c7f7",
+        "name": "",
         "net": "AGND",
         "layer": 1,
-        "x": 1342,
-        "y": 2246,
-        "angle_deg": 90.0,
-        "degree": 3
-      },
+        "exists_in_pad_netlist": true,
+        "area": -1.0
+      }
+    ],
+    "violations": []
+  },
+  "gateAngle01": {
+    "pass": true,
+    "violation_count": 0,
+    "corner_le_95_count": 0,
+    "micro_chamfer_count": 0,
+    "free_deg2_bends": 0,
+    "sum_tia_violations": 0,
+    "violations_sample": []
+  },
+  "gateLoop01": {
+    "pass": true,
+    "violation_count": 0,
+    "violations_sample": []
+  },
+  "gatePlane01": {
+    "pass": true,
+    "inner_plane_nets": [
+      "AGND"
+    ],
+    "outer_branches_checked": 22,
+    "max_outer_branch_mm": 3.42,
+    "violation_count": 0,
+    "violations_sample": []
+  },
+  "gatePwrVia01": {
+    "pass": true,
+    "epads_checked": 3,
+    "epads": [
       {
+        "ref": "U_LDO_4V0",
+        "pad": "11",
         "net": "AGND",
-        "layer": 1,
-        "x": 2899,
-        "y": 598,
-        "angle_deg": 45.0,
-        "degree": 3
+        "size_mm": [
+          2.1,
+          1.83
+        ],
+        "in_pad_vias": 4,
+        "local_vias_0p8mm": 4,
+        "nearest_via_mm": 0.0
       },
       {
-        "net": "P5V_IN",
-        "layer": 1,
-        "x": 1380,
-        "y": 1222,
-        "angle_deg": 90.0,
-        "degree": 3
+        "ref": "U_LDO_N",
+        "pad": "13",
+        "net": "N5V_IN",
+        "size_mm": [
+          2.85,
+          1.65
+        ],
+        "in_pad_vias": 4,
+        "local_vias_0p8mm": 4,
+        "nearest_via_mm": 0.0
+      },
+      {
+        "ref": "U_LDO_P",
+        "pad": "11",
+        "net": "AGND",
+        "size_mm": [
+          2.1,
+          1.83
+        ],
+        "in_pad_vias": 4,
+        "local_vias_0p8mm": 5,
+        "nearest_via_mm": 0.0
+      }
+    ],
+    "decaps_checked": 74,
+    "decaps_le_1p5mm": 65,
+    "max_decap_gnd_via_mm": 3.082,
+    "error_count": 0,
+    "warn_count": 0,
+    "errors": [],
+    "warns": []
+  },
+  "gateVia01": {
+    "pass": true,
+    "error_count": 0,
+    "warn_count": 13,
+    "errors_sample": []
+  },
+  "gateDetour01": {
+    "pass": true,
+    "max_ratio_seen": 1.92,
+    "violation_count": 0,
+    "violations": []
+  },
+  "gateBroadside01": {
+    "pass": true,
+    "adj_signal_pairs": [
+      [
+        15,
+        16
+      ],
+      [
+        16,
+        17
+      ],
+      [
+        17,
+        18
+      ]
+    ],
+    "warn_count": 1,
+    "warnings": [
+      {
+        "layers": [
+          15,
+          16
+        ],
+        "net_a": "MUX_A2",
+        "net_b": "SPI_SCK_Q3",
+        "overlap_mm": 9.26
       }
     ]
   },
   "gatePin1Dot": {
     "pass": true,
-    "active_ics_checked": 43,
-    "silk_dots_found": 43,
+    "active_ics_checked": 45,
+    "silk_dots_found": 45,
     "missing_count": 0,
     "missing_designators": []
   }
