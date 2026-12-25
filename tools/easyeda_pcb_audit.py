@@ -1,29 +1,137 @@
 #!/usr/bin/env python3
 """
-easyeda_pcb_audit.py — Programmatic 5-Gate Pre-Fab PCB Audit Suite for JLCEDA Pro CLI.
+easyeda_pcb_audit.py — Executable 11-Gate Pre-Fab PCB Audit Engine for EasyEDA Pro (JLCEDA Pro CLI).
 
-Implements all 5 mandatory gates defined in skills/easyeda-pcb-audit/SKILL.md:
-  1. GATE-DRC      : Native `eda.pcb_Drc.check(true, false, true)`
-  2. GATE-PAD-CLR  : Cross-designator same-net/diff-net pad edge-to-edge clearance > 0 (easyeda-api-skill#29 blind spot)
-  3. GATE-ANGLE-01 : Zero 90-degree / acute (<90°) trace corners across all copper layers
-  4. GATE-PIN1-DOT : External IC Pin-1 silkscreen orientation dot coverage for all active ICs & connectors
-  5. GATE-STATS    : Full component, pad, track, via, pour, and ratline summary
+Implements the complete 11-gate programmatic signoff suite defined in
+`skills/easyeda-pcb-audit/SKILL.md`, closing the gap with KiCad's 9-gate `route_audit.py`
+and EasyEDA-specific API/DRC blind spots:
+
+  1.  GATE-DRC          : Native `eda.pcb_Drc.check(true, false, true)` + zero ratlines
+  2.  GATE-PAD-CLR      : Cross-designator same-net/diff-net pad edge-to-edge clearance > 0 (easyeda-api-skill#29)
+  3.  GATE-NET-EXIST    : Live pour netlist existence whitelist (blocks silent empty/phantom EasyEDA pours)
+  4.  GATE-ANGLE-01     : Zero <=95 deg corners, acute (<85 deg) acid traps, & micro-chamfer disguised acute folds
+  5.  GATE-LOOP-01      : Same-net same-layer 180-deg hairpin foldbacks & collinear self-overlaps
+  6.  GATE-PLANE-01     : Outer-layer (F.Cu/B.Cu) redundant bridges (>10 mm) or closed loops on inner-plane nets
+  7.  GATE-PWRVIA-01    : Large SMD power/EPAD thermal pad local vias (<=0.8 mm) & decoupling-cap GND via proximity
+  8.  GATE-VIA-01       : Same-net non-endpoint via grazing clearance (<0.05 mm on signal nets, 1-hop chamfer exempt)
+  9.  GATE-DETOUR-01    : 2-pin/3-pin non-power signal trace length vs Manhattan MST (>2.0x for MST >= 5 mm)
+  10. GATE-BROADSIDE-01 : Adjacent unshielded signal-layer parallel overlap (>5.0 mm within 0.25 mm)
+  11. GATE-PIN1-DOT     : External IC & connector Pin-1 silkscreen orientation dot coverage
+  +   GATE-REGR-01      : Optional pre/post rework regression diff (--snapshot / --regression)
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
+import re
 import sys
+from collections import defaultdict
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 from lceda_cli import LcedaCli
 
+MIL_TO_MM = 0.0254
 
-def run_pcb_audit(cli: LcedaCli, out_json: Path | None = None) -> dict:
+POWER_PAT = re.compile(
+    r"(^|[/_\-])(gnd|agnd|dgnd|pgnd|sgnd|vss|vcc|vdd|vdda|vddd|vio|vbus|vbat|vin|vout|pwr|bias|pd_bias|v_bias|vref|ref|sw|ph|boot|bst|[np]\d+v|[+-]?\d+(\.\d+)?v)($|[/_\-])",
+    re.I,
+)
+GND_PAT = re.compile(r"(^|[^A-Z0-9])(GND|AGND|DGND|PGND|SGND|AVSS|DVSS|REFGND)([^A-Z0-9]|$)", re.I)
+
+
+def _is_gnd_net(net: str) -> bool:
+    return bool(GND_PAT.search(net or ""))
+
+
+def _is_power_net(net: str, plane_nets: set[str]) -> bool:
+    if not net or net in plane_nets:
+        return True
+    short = net.rsplit("/", 1)[-1]
+    if short.startswith(("+", "-")) and "V" in short.upper():
+        return True
+    return bool(POWER_PAT.search(short))
+
+
+def _pad_edge_dist_mm(px: float, py: float, pw: float, ph: float, x: float, y: float) -> float:
+    dx = max(0.0, abs(x - px) - pw * 0.5)
+    dy = max(0.0, abs(y - py) - ph * 0.5)
+    return math.hypot(dx, dy)
+
+
+def _dist_pt_seg(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> float:
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    if l2 < 1e-12:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * dx + (py - ay) * dy) / l2))
+    return math.hypot(px - (ax + t * dx), py - (ay + t * dy))
+
+
+def _manhattan_mst(pts: list[tuple[float, float]]) -> float:
+    n = len(pts)
+    if n < 2:
+        return 0.0
+    used = [False] * n
+    dist = [float("inf")] * n
+    dist[0] = 0.0
+    total = 0.0
+    for _ in range(n):
+        u = -1
+        best = float("inf")
+        for i in range(n):
+            if not used[i] and dist[i] < best:
+                best = dist[i]
+                u = i
+        if u == -1:
+            break
+        used[u] = True
+        total += best
+        ux, uy = pts[u]
+        for v in range(n):
+            if not used[v]:
+                d = abs(ux - pts[v][0]) + abs(uy - pts[v][1])
+                if d < dist[v]:
+                    dist[v] = d
+    return total
+
+
+def _parallel_overlap(
+    a1: tuple[float, float],
+    a2: tuple[float, float],
+    b1: tuple[float, float],
+    b2: tuple[float, float],
+    min_cos: float = 0.85,
+) -> tuple[float, float]:
+    vx, vy = a2[0] - a1[0], a2[1] - a1[1]
+    la = math.hypot(vx, vy)
+    wx, wy = b2[0] - b1[0], b2[1] - b1[1]
+    lb = math.hypot(wx, wy)
+    if la < 0.05 or lb < 0.05:
+        return (0.0, 999.0)
+    ux, uy = vx / la, vy / la
+    if abs(ux * (wx / lb) + uy * (wy / lb)) < min_cos:
+        return (0.0, 999.0)
+    p1 = (b1[0] - a1[0]) * ux + (b1[1] - a1[1]) * uy
+    p2 = (b2[0] - a1[0]) * ux + (b2[1] - a1[1]) * uy
+    lo = max(0.0, min(p1, p2))
+    hi = min(la, max(p1, p2))
+    ov = max(0.0, hi - lo)
+    if ov <= 1e-4:
+        return (0.0, 999.0)
+    mid_t = 0.5 * (lo + hi)
+    mx, my = a1[0] + mid_t * ux, a1[1] + mid_t * uy
+    tb = max(0.0, min(1.0, ((mx - b1[0]) * wx + (my - b1[1]) * wy) / (lb * lb)))
+    perp = math.hypot(mx - (b1[0] + tb * wx), my - (b1[1] + tb * wy))
+    return (ov, perp)
+
+
+def extract_live_board(cli: LcedaCli, timeout: int = 180) -> dict[str, Any]:
+    """Read live PCB geometry, DRC, pours, pads, vias, lines, silkscreen, and ratlines via JLCEDA Pro CLI."""
     js = r"""
-    // 1. Native DRC
     let drcPass = null;
     try {
       drcPass = await eda.pcb_Drc.check(true, false, true);
@@ -31,7 +139,6 @@ def run_pcb_audit(cli: LcedaCli, out_json: Path | None = None) -> dict:
       drcPass = { error: String(e) };
     }
 
-    // 2. Collect all components, pads (mapped to owning designator!), lines, vias, pours, silkscreen polylines, ratlines
     const comps = (await eda.pcb_PrimitiveComponent.getAll()) || [];
     const allPads = (await eda.pcb_PrimitivePad.getAll()) || [];
     const lines = (await eda.pcb_PrimitiveLine.getAll()) || [];
@@ -47,7 +154,6 @@ def run_pcb_audit(cli: LcedaCli, out_json: Path | None = None) -> dict:
       else if (r && Array.isArray(r.items)) ratlinesTotal = r.items.length;
     } catch (e) {}
 
-    // Map every component's pads via getAllPinsByPrimitiveId (gives real designator, pad shape, rotation)
     const padList = [];
     const activeICs = [];
     for (const c of comps) {
@@ -58,7 +164,7 @@ def run_pcb_audit(cli: LcedaCli, out_json: Path | None = None) -> dict:
       const cy = Number(c.getState_Y ? c.getState_Y() : (c.y || 0));
       const cpads = (await eda.pcb_PrimitiveComponent.getAllPinsByPrimitiveId(pid).catch(() => [])) || [];
       let p1x = cx, p1y = cy;
-      if (des.startsWith("U_") || des.startsWith("J_")) {
+      if (des.startsWith("U_") || des.startsWith("J_") || /^(U|IC|J|CN|P)[0-9]/i.test(des)) {
         const pin1 = cpads.find(p => String(p.getState_PadNumber ? p.getState_PadNumber() : (p.padNumber || "")) === "1") || cpads[0];
         if (pin1) {
           p1x = Number(pin1.getState_X ? pin1.getState_X() : cx);
@@ -87,7 +193,6 @@ def run_pcb_audit(cli: LcedaCli, out_json: Path | None = None) -> dict:
       }
     }
 
-    // Collect silkscreen markers on TopSilk(3) and BottomSilk(4)
     const silkDots = [];
     for (const pl of polys) {
       const la = Number(pl.getState_Layer ? pl.getState_Layer() : (pl.layer || 0));
@@ -115,59 +220,210 @@ def run_pcb_audit(cli: LcedaCli, out_json: Path | None = None) -> dict:
       w: Number(l.getState_LineWidth ? l.getState_LineWidth() : (l.lineWidth || 10)),
     })).filter(l => l.layer === 1 || l.layer === 2 || (l.layer >= 15 && l.layer <= 46));
 
-    const viaCoords = vias.map(v => ({
+    const viaList = vias.map(v => ({
       net: String(v.getState_Net ? v.getState_Net() : (v.net || "")),
       x: Number(v.getState_X ? v.getState_X() : (v.x || 0)),
       y: Number(v.getState_Y ? v.getState_Y() : (v.y || 0)),
+      hole: Number(v.getState_HoleDiameter ? v.getState_HoleDiameter() : (v.holeDiameter || 8)),
+      dia: Number(v.getState_Diameter ? v.getState_Diameter() : (v.diameter || 14)),
+    }));
+
+    const pourList = pours.map(p => ({
+      id: String(p.getState_PrimitiveId ? p.getState_PrimitiveId() : (p.primitiveId || "")),
+      name: String(p.getState_Name ? p.getState_Name() : (p.name || "")),
+      net: String(p.getState_Net ? p.getState_Net() : (p.net || "")),
+      layer: Number(p.getState_Layer ? p.getState_Layer() : (p.layer || 0)),
+      area: p.getState_Area ? Number(p.getState_Area()) : -1,
     }));
 
     return {
+      units: "mil",
       drcPass,
       counts: {
         components: comps.length,
         pads: allPads.length,
         componentPads: padList.length,
         copperLines: lineList.length,
-        vias: vias.length,
-        pours: pours.length,
+        vias: viaList.length,
+        pours: pourList.length,
         ratlines: ratlinesTotal,
         activeICsAndConns: activeICs.length,
         pin1SilkDots: silkDots.length,
       },
       pads: padList,
       lines: lineList,
-      vias: viaCoords,
+      vias: viaList,
+      pours: pourList,
       activeICs,
       silkDots,
     };
     """
-    raw = cli.invoke(js, timeout=180)
+    return cli.invoke(js, timeout=timeout)
 
-    # --- GATE-PAD-CLR (easyeda-api-skill#29): Cross-designator edge-to-edge clearance > 0 ---
-    pads = raw.get("pads", [])
-    min_clr_mil = float("inf")
+
+def build_snapshot(raw: dict[str, Any]) -> dict[str, Any]:
+    scale = 1.0 if raw.get("units") == "mm" else MIL_TO_MM
+    net_len: dict[str, float] = defaultdict(float)
+    net_min_w: dict[str, float] = {}
+    net_vias: dict[str, int] = defaultdict(int)
+    for l in raw.get("lines", []):
+        net = str(l.get("net", ""))
+        if not net:
+            continue
+        net_len[net] += math.hypot(l["x2"] - l["x1"], l["y2"] - l["y1"]) * scale
+        w = float(l.get("w", 10.0)) * scale
+        if net not in net_min_w or w < net_min_w[net]:
+            net_min_w[net] = w
+    for v in raw.get("vias", []):
+        net = str(v.get("net", ""))
+        if net:
+            net_vias[net] += 1
+    return {
+        "ratlines": int(raw.get("counts", {}).get("ratlines", 0)),
+        "nets": {
+            n: {
+                "length_mm": round(net_len[n], 3),
+                "min_width_mm": round(net_min_w.get(n, 0.0), 4),
+                "vias": net_vias.get(n, 0),
+            }
+            for n in sorted(set(net_len) | set(net_vias))
+        },
+    }
+
+
+def evaluate_board(
+    raw: dict[str, Any],
+    *,
+    max_decap_gnd_via_mm: float = 4.0,
+    max_detour: float = 2.0,
+    outer_plane_max_mm: float = 10.0,
+    regression_snap: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Run all 11 programmatic gates (plus optional REGR-01) on extracted EasyEDA Pro board data."""
+    scale = 1.0 if raw.get("units") == "mm" else MIL_TO_MM
+
+    pads_raw = raw.get("pads", [])
+    lines_raw = raw.get("lines", [])
+    vias_raw = raw.get("vias", [])
+    pours_raw = raw.get("pours", [])
+    active_ics_raw = raw.get("activeICs", [])
+    silk_dots_raw = raw.get("silkDots", [])
+
+    # Normalize to mm for all physical thresholds (1 mil = 0.0254 mm)
+    pads_mm = [
+        {
+            "des": str(p.get("des", "")),
+            "num": str(p.get("num", "")),
+            "net": str(p.get("net", "")),
+            "layer": int(p.get("layer", 1)),
+            "x": float(p["x"]) * scale,
+            "y": float(p["y"]) * scale,
+            "w": float(p.get("w", 20.0)) * scale,
+            "h": float(p.get("h", 20.0)) * scale,
+        }
+        for p in pads_raw
+    ]
+    lines_mm = [
+        {
+            "net": str(l.get("net", "")),
+            "layer": int(l.get("layer", 1)),
+            "x1": float(l["x1"]) * scale,
+            "y1": float(l["y1"]) * scale,
+            "x2": float(l["x2"]) * scale,
+            "y2": float(l["y2"]) * scale,
+            "w": float(l.get("w", 10.0)) * scale,
+        }
+        for l in lines_raw
+        if math.hypot(float(l["x2"]) - float(l["x1"]), float(l["y2"]) - float(l["y1"])) > 1e-4
+    ]
+    vias_mm = [
+        {
+            "net": str(v.get("net", "")),
+            "x": float(v["x"]) * scale,
+            "y": float(v["y"]) * scale,
+            "hole": float(v.get("hole", 8.0)) * scale,
+            "dia": float(v.get("dia", 14.0)) * scale,
+        }
+        for v in vias_raw
+    ]
+
+    pad_nets = {p["net"] for p in pads_mm if p["net"]}
+    copper_layers = sorted({l["layer"] for l in lines_mm} | {int(pr.get("layer", 0)) for pr in pours_raw if int(pr.get("layer", 0)) > 0} | {1, 2})
+    inner_plane_layers: dict[int, set[str]] = defaultdict(set)
+    inner_plane_nets: set[str] = set()
+    all_pour_nets: set[str] = set()
+    for pr in pours_raw:
+        pnet = str(pr.get("net", ""))
+        play = int(pr.get("layer", 0))
+        if pnet:
+            all_pour_nets.add(pnet)
+            if play >= 15 and pnet in pad_nets:
+                inner_plane_layers[play].add(pnet)
+                inner_plane_nets.add(pnet)
+
+    vias_by_net: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for v in vias_mm:
+        if v["net"]:
+            vias_by_net[v["net"]].append(v)
+
+    pads_by_net: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    pads_by_comp: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for p in pads_mm:
+        if p["net"]:
+            pads_by_net[p["net"]].append(p)
+        if p["des"]:
+            pads_by_comp[p["des"]].append(p)
+
+    segs_by_nl: dict[tuple[str, int], list[dict[str, Any]]] = defaultdict(list)
+    segs_by_net: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for s in lines_mm:
+        segs_by_nl[(s["net"], s["layer"])].append(s)
+        if s["net"]:
+            segs_by_net[s["net"]].append(s)
+
+    def is_inside_pad_mm(x: float, y: float, net: str, layer: int | None = None) -> bool:
+        for p in pads_by_net.get(net, ()):
+            if layer is not None and p["layer"] not in (0, 12, layer):
+                continue
+            if abs(x - p["x"]) <= max(0.15, p["w"] * 0.5 + 0.05) and abs(y - p["y"]) <= max(0.15, p["h"] * 0.5 + 0.05):
+                return True
+        return False
+
+    # -------------------------------------------------------------------------
+    # 1. GATE-DRC
+    # -------------------------------------------------------------------------
+    drc_res = raw.get("drcPass")
+    drc_total = sum(int(g.get("count", 0)) for g in drc_res) if isinstance(drc_res, list) else (0 if drc_res is True else -1)
+    ratlines = int(raw.get("counts", {}).get("ratlines", 0))
+    gate_drc = {
+        "pass": drc_total == 0 and ratlines == 0,
+        "total_errors": drc_total,
+        "ratlines": ratlines,
+        "result": drc_res,
+    }
+
+    # -------------------------------------------------------------------------
+    # 2. GATE-PAD-CLR (easyeda-api-skill#29 blind spot: cross-designator clearance > 0)
+    # -------------------------------------------------------------------------
+    min_clr_mm = float("inf")
     violations_pad = []
-    grid: dict[tuple[int, int], list[int]] = {}
-    for idx, p in enumerate(pads):
-        gx, gy = int(p["x"] // 200), int(p["y"] // 200)
-        grid.setdefault((gx, gy), []).append(idx)
-
-    checked = set()
-    for (gx, gy), idxs in grid.items():
-        neighbors = []
+    cell = 5.0
+    pgrid: dict[tuple[int, int], list[int]] = defaultdict(list)
+    for idx, p in enumerate(pads_mm):
+        pgrid[(int(p["x"] // cell), int(p["y"] // cell))].append(idx)
+    seen_pairs: set[tuple[int, int]] = set()
+    for (gx, gy), idxs in pgrid.items():
+        nbrs = []
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
-                neighbors.extend(grid.get((gx + dx, gy + dy), []))
+                nbrs.extend(pgrid.get((gx + dx, gy + dy), ()))
         for i in idxs:
-            pi = pads[i]
-            for j in neighbors:
-                if j <= i:
+            pi = pads_mm[i]
+            for j in nbrs:
+                if j <= i or (i, j) in seen_pairs:
                     continue
-                key = (i, j)
-                if key in checked:
-                    continue
-                checked.add(key)
-                pj = pads[j]
+                seen_pairs.add((i, j))
+                pj = pads_mm[j]
                 if not pi["des"] or not pj["des"] or pi["des"] == pj["des"]:
                     continue
                 if pi["layer"] != pj["layer"] and pi["layer"] not in (0, 12) and pj["layer"] not in (0, 12):
@@ -175,28 +431,71 @@ def run_pcb_audit(cli: LcedaCli, out_json: Path | None = None) -> dict:
                 dx = abs(pi["x"] - pj["x"]) - 0.5 * (pi["w"] + pj["w"])
                 dy = abs(pi["y"] - pj["y"]) - 0.5 * (pi["h"] + pj["h"])
                 clr = math.hypot(dx, dy) if (dx > 0 and dy > 0) else max(dx, dy)
-                if clr < min_clr_mil:
-                    min_clr_mil = clr
+                if clr < min_clr_mm:
+                    min_clr_mm = clr
                 if clr <= 0.0:
                     violations_pad.append({
                         "a": f"{pi['des']}.{pi['num']}({pi['net']})",
                         "b": f"{pj['des']}.{pj['num']}({pj['net']})",
-                        "clearance_mil": round(clr, 3),
+                        "clearance_mm": round(clr, 4),
+                        "clearance_mil": round(clr / MIL_TO_MM, 3),
                         "same_net": pi["net"] == pj["net"],
                     })
+    gate_pad_clr = {
+        "pass": len(violations_pad) == 0 and math.isfinite(min_clr_mm),
+        "pads_checked": len(pads_mm),
+        "min_cross_designator_clearance_mil": round(min_clr_mm / MIL_TO_MM, 3) if math.isfinite(min_clr_mm) else None,
+        "min_cross_designator_clearance_mm": round(min_clr_mm, 4) if math.isfinite(min_clr_mm) else None,
+        "violation_count": len(violations_pad),
+        "violations_sample": violations_pad[:15],
+    }
 
-    # --- GATE-ANGLE-01: Zero 90-degree / acute corners ---
-    lines = raw.get("lines", [])
-    pad_set = {(p["net"], p["layer"], round(p["x"]), round(p["y"])) for p in pads}
-    via_set = {(v["net"], round(v["x"]), round(v["y"])) for v in raw.get("vias", [])}
+    # -------------------------------------------------------------------------
+    # 3. GATE-NET-EXIST (Live pour netlist existence whitelist — blocks silent phantom pours)
+    # -------------------------------------------------------------------------
+    pour_violations = []
+    pour_summary = []
+    for pr in pours_raw:
+        pnet = str(pr.get("net", ""))
+        play = int(pr.get("layer", 0))
+        area = float(pr.get("area", -1.0))
+        exists = bool(pnet and pnet in pad_nets)
+        pour_summary.append({
+            "id": pr.get("id", ""),
+            "name": pr.get("name", ""),
+            "net": pnet,
+            "layer": play,
+            "exists_in_pad_netlist": exists,
+            "area": area,
+        })
+        if not pnet:
+            pour_violations.append({"id": pr.get("id", ""), "layer": play, "net": pnet, "reason": "empty_net"})
+        elif pad_nets and not exists:
+            pour_violations.append({"id": pr.get("id", ""), "layer": play, "net": pnet, "reason": "net_not_in_live_pads"})
+        if area == 0.0:
+            pour_violations.append({"id": pr.get("id", ""), "layer": play, "net": pnet, "reason": "zero_filled_area"})
+    gate_net_exist = {
+        "pass": len(pour_violations) == 0 and len(pours_raw) > 0,
+        "pours_checked": len(pours_raw),
+        "live_pad_nets": len(pad_nets),
+        "violation_count": len(pour_violations),
+        "pours": pour_summary,
+        "violations": pour_violations,
+    }
+
+    # -------------------------------------------------------------------------
+    # 4. GATE-ANGLE-01 (<=95 deg bends + micro-chamfer disguised acute bends)
+    # -------------------------------------------------------------------------
+    pad_set_mil = {(p["net"], int(p["layer"]), round(float(p["x"])), round(float(p["y"]))) for p in pads_raw}
+    via_set_mil = {(v["net"], round(float(v["x"])), round(float(v["y"]))) for v in vias_raw}
     endpoint_map: dict[tuple[str, int, int, int], list[tuple[float, float]]] = {}
-    for l in lines:
-        vx, vy = l["x2"] - l["x1"], l["y2"] - l["y1"]
+    for l in lines_raw:
+        vx, vy = float(l["x2"]) - float(l["x1"]), float(l["y2"]) - float(l["y1"])
         mag = math.hypot(vx, vy)
         if mag < 1e-3:
             continue
-        k1 = (l["net"], l["layer"], round(l["x1"]), round(l["y1"]))
-        k2 = (l["net"], l["layer"], round(l["x2"]), round(l["y2"]))
+        k1 = (str(l["net"]), int(l["layer"]), round(float(l["x1"])), round(float(l["y1"])))
+        k2 = (str(l["net"]), int(l["layer"]), round(float(l["x2"])), round(float(l["y2"])))
         endpoint_map.setdefault(k1, []).append((vx / mag, vy / mag))
         endpoint_map.setdefault(k2, []).append((-vx / mag, -vy / mag))
 
@@ -206,17 +505,18 @@ def run_pcb_audit(cli: LcedaCli, out_json: Path | None = None) -> dict:
     for k, vecs in endpoint_map.items():
         if len(vecs) < 2:
             continue
-        is_pad_or_via = (k in pad_set) or ((k[0], k[2], k[3]) in via_set)
+        is_pv = (k in pad_set_mil) or ((k[0], k[2], k[3]) in via_set_mil)
         for i in range(len(vecs)):
             for j in range(i + 1, len(vecs)):
                 dot = max(-1.0, min(1.0, vecs[i][0] * vecs[j][0] + vecs[i][1] * vecs[j][1]))
                 deg = math.degrees(math.acos(dot))
                 if deg <= 95.0:
-                    if len(vecs) == 2 and not is_pad_or_via:
+                    if len(vecs) == 2 and not is_pv:
                         free_deg2_count += 1
                     if k[0].startswith("SUM_CH") or k[0].startswith("TIA_OUT"):
                         sum_tia_count += 1
                     angle_violations.append({
+                        "type": "corner_le_95",
                         "net": k[0],
                         "layer": k[1],
                         "x": k[2],
@@ -225,62 +525,467 @@ def run_pcb_audit(cli: LcedaCli, out_json: Path | None = None) -> dict:
                         "degree": len(vecs),
                     })
 
-    # --- GATE-PIN1-DOT: External IC Pin-1 silkscreen orientation dot coverage ---
-    active_ics = raw.get("activeICs", [])
-    silk_dots = raw.get("silkDots", [])
+    # Micro-chamfer folding check (bridge <= max(0.12 mm, 1.0 * W), eff_angle < 85 deg)
+    micro_chamfer_violations = []
+    for (net, lay), segs in segs_by_nl.items():
+        adj: dict[tuple[float, float], list[tuple[float, float]]] = defaultdict(list)
+        for s in segs:
+            a = (round(s["x1"], 3), round(s["y1"], 3))
+            b = (round(s["x2"], 3), round(s["y2"], 3))
+            if a != b:
+                adj[a].append(b)
+                adj[b].append(a)
+        seen_e: set[frozenset[tuple[float, float]]] = set()
+        for s in segs:
+            ak = (round(s["x1"], 3), round(s["y1"], 3))
+            bk = (round(s["x2"], 3), round(s["y2"], 3))
+            if ak == bk:
+                continue
+            ek = frozenset((ak, bk))
+            if ek in seen_e:
+                continue
+            seen_e.add(ek)
+            if len(adj.get(ak, ())) != 2 or len(adj.get(bk, ())) != 2:
+                continue
+            seg_len = math.hypot(bk[0] - ak[0], bk[1] - ak[1])
+            if seg_len <= 0.001 or seg_len > max(0.12, 1.0 * s["w"]):
+                continue
+            if is_inside_pad_mm(ak[0], ak[1], net, lay) or is_inside_pad_mm(bk[0], bk[1], net, lay):
+                continue
+            a_ext = adj[ak][0] if adj[ak][1] == bk else adj[ak][1]
+            b_ext = adj[bk][0] if adj[bk][1] == ak else adj[bk][1]
+            if a_ext == b_ext or a_ext == bk or b_ext == ak:
+                continue
+            u1 = (a_ext[0] - ak[0], a_ext[1] - ak[1])
+            u2 = (b_ext[0] - bk[0], b_ext[1] - bk[1])
+            l1, l2 = math.hypot(*u1), math.hypot(*u2)
+            if l1 < 0.08 or l2 < 0.08:
+                continue
+            cos_t = max(-1.0, min(1.0, (u1[0] * u2[0] + u1[1] * u2[1]) / (l1 * l2)))
+            eff_ang = math.degrees(math.acos(cos_t))
+            if eff_ang < 85.0:
+                micro_chamfer_violations.append({
+                    "type": "micro_chamfer_acute",
+                    "net": net,
+                    "layer": lay,
+                    "bridge_mm": round(seg_len, 3),
+                    "eff_angle_deg": round(eff_ang, 1),
+                    "pos_mm": [round((ak[0] + bk[0]) * 0.5, 3), round((ak[1] + bk[1]) * 0.5, 3)],
+                })
+
+    all_angle_v = angle_violations + micro_chamfer_violations
+    gate_angle_01 = {
+        "pass": len(all_angle_v) == 0,
+        "violation_count": len(all_angle_v),
+        "corner_le_95_count": len(angle_violations),
+        "micro_chamfer_count": len(micro_chamfer_violations),
+        "free_deg2_bends": free_deg2_count,
+        "sum_tia_violations": sum_tia_count,
+        "violations_sample": all_angle_v[:15],
+    }
+
+    # -------------------------------------------------------------------------
+    # 5. GATE-LOOP-01 (180-deg hairpin foldbacks & same-net collinear self-overlaps)
+    # -------------------------------------------------------------------------
+    loop_violations = []
+    for (net, lay), segs in segs_by_nl.items():
+        adj: dict[tuple[float, float], list[tuple[float, float]]] = defaultdict(list)
+        for s in segs:
+            a = (round(s["x1"], 3), round(s["y1"], 3))
+            b = (round(s["x2"], 3), round(s["y2"], 3))
+            if a != b:
+                adj[a].append(b)
+                adj[b].append(a)
+        for v, nbrs in adj.items():
+            if len(nbrs) < 2:
+                continue
+            for i in range(len(nbrs)):
+                for j in range(i + 1, len(nbrs)):
+                    u1 = (nbrs[i][0] - v[0], nbrs[i][1] - v[1])
+                    u2 = (nbrs[j][0] - v[0], nbrs[j][1] - v[1])
+                    l1, l2 = math.hypot(*u1), math.hypot(*u2)
+                    if l1 > 1e-4 and l2 > 1e-4:
+                        ang = math.degrees(math.acos(max(-1.0, min(1.0, (u1[0] * u2[0] + u1[1] * u2[1]) / (l1 * l2)))))
+                        if ang < 15.0:
+                            loop_violations.append({"type": "hairpin_180", "net": net, "layer": lay, "pos_mm": list(v), "angle_deg": round(ang, 1)})
+        m = len(segs)
+        for i in range(m):
+            a1, a2 = (segs[i]["x1"], segs[i]["y1"]), (segs[i]["x2"], segs[i]["y2"])
+            for j in range(i + 1, m):
+                b1, b2 = (segs[j]["x1"], segs[j]["y1"]), (segs[j]["x2"], segs[j]["y2"])
+                if max(a1[0], a2[0]) + 0.06 < min(b1[0], b2[0]) or min(a1[0], a2[0]) - 0.06 > max(b1[0], b2[0]):
+                    continue
+                if max(a1[1], a2[1]) + 0.06 < min(b1[1], b2[1]) or min(a1[1], a2[1]) - 0.06 > max(b1[1], b2[1]):
+                    continue
+                ov, perp = _parallel_overlap(a1, a2, b1, b2, min_cos=0.98)
+                if ov > 0.06 and perp < 0.05:
+                    loop_violations.append({"type": "collinear_overlap", "net": net, "layer": lay, "overlap_mm": round(ov, 3)})
+    gate_loop_01 = {
+        "pass": len(loop_violations) == 0,
+        "violation_count": len(loop_violations),
+        "violations_sample": loop_violations[:15],
+    }
+
+    # -------------------------------------------------------------------------
+    # 6. GATE-PLANE-01 (Outer-layer F.Cu/B.Cu redundant plane-net bridges >10 mm or closed loops)
+    # -------------------------------------------------------------------------
+    plane_violations = []
+    outer_plane_stats = []
+    if len(copper_layers) > 2 and inner_plane_nets:
+        for net in sorted(inner_plane_nets):
+            for lay in (1, 2):
+                segs = segs_by_nl.get((net, lay), [])
+                if not segs:
+                    continue
+                nodes_o: list[tuple[float, float]] = []
+
+                def oid(pt: tuple[float, float]) -> int:
+                    for idx, np in enumerate(nodes_o):
+                        if math.hypot(pt[0] - np[0], pt[1] - np[1]) < 0.12:
+                            return idx
+                    nodes_o.append(pt)
+                    return len(nodes_o) - 1
+
+                adj_o: dict[int, list[tuple[int, float]]] = defaultdict(list)
+                edge_set_o: set[tuple[int, int]] = set()
+                for s in segs:
+                    u, v = oid((s["x1"], s["y1"])), oid((s["x2"], s["y2"]))
+                    if u == v:
+                        continue
+                    seg_l = math.hypot(s["x2"] - s["x1"], s["y2"] - s["y1"])
+                    adj_o[u].append((v, seg_l))
+                    adj_o[v].append((u, seg_l))
+                    edge_set_o.add((min(u, v), max(u, v)))
+
+                visited_o: set[int] = set()
+                for u in range(len(nodes_o)):
+                    if u in visited_o:
+                        continue
+                    comp_nodes: set[int] = set()
+                    st = [u]
+                    visited_o.add(u)
+                    while st:
+                        cur = st.pop()
+                        comp_nodes.add(cur)
+                        for nb, _ in adj_o[cur]:
+                            if nb not in visited_o:
+                                visited_o.add(nb)
+                                st.append(nb)
+                    comp_edges = [(a, b) for (a, b) in edge_set_o if a in comp_nodes and b in comp_nodes]
+                    comp_len = sum(seg_l for a in comp_nodes for b, seg_l in adj_o[a] if a < b)
+                    has_loop = len(comp_edges) > len(comp_nodes) - 1
+                    outer_plane_stats.append({"net": net, "layer": lay, "branch_len_mm": round(comp_len, 2), "closed_loop": has_loop})
+                    if comp_len > outer_plane_max_mm or has_loop:
+                        plane_violations.append({
+                            "net": net,
+                            "layer": lay,
+                            "branch_len_mm": round(comp_len, 2),
+                            "closed_loop": has_loop,
+                            "sample_pos_mm": [round(nodes_o[u][0], 2), round(nodes_o[u][1], 2)],
+                        })
+    gate_plane_01 = {
+        "pass": len(plane_violations) == 0,
+        "inner_plane_nets": sorted(inner_plane_nets),
+        "outer_branches_checked": len(outer_plane_stats),
+        "max_outer_branch_mm": round(max((x["branch_len_mm"] for x in outer_plane_stats), default=0.0), 2),
+        "violation_count": len(plane_violations),
+        "violations_sample": plane_violations[:15],
+    }
+
+    # -------------------------------------------------------------------------
+    # 7. GATE-PWRVIA-01 (EPAD / large power SMD local vias & decoupling-cap GND via proximity)
+    # -------------------------------------------------------------------------
+    pwrvia_errors = []
+    pwrvia_warns = []
+    epad_report = []
+    decap_dists = []
+    if len(copper_layers) > 2 and inner_plane_nets:
+        gnd_plane_nets = {n for n in inner_plane_nets if _is_gnd_net(n)}
+        decap_err_thr = max(6.0, max_decap_gnd_via_mm * 1.5)
+
+        for des, cpads in sorted(pads_by_comp.items()):
+            ref_u = des.upper()
+            # 7a. Large SMD power/thermal pads (EPAD) on U/Q/D/L — checks BOTH inner-plane EPADs (AGND)
+            #     AND non-GND thermal EPADs (e.g. U_LDO_N.13 on N5V_IN)!
+            if re.match(r"^(U|Q|D|L)([0-9_]|$)", ref_u):
+                for p in cpads:
+                    if p["layer"] not in (1, 2) or not p["net"]:
+                        continue
+                    area = p["w"] * p["h"]
+                    if area < 3.0 or min(p["w"], p["h"]) < 1.2:
+                        continue
+                    if not (_is_power_net(p["net"], inner_plane_nets | all_pour_nets)):
+                        continue
+                    dists = [_pad_edge_dist_mm(p["x"], p["y"], p["w"], p["h"], v["x"], v["y"]) for v in vias_by_net.get(p["net"], ())]
+                    local_cnt = sum(1 for d in dists if d <= 0.8)
+                    in_pad_cnt = sum(1 for d in dists if d <= 0.05)
+                    nearest = min(dists) if dists else float("inf")
+                    entry = {
+                        "ref": des,
+                        "pad": p["num"],
+                        "net": p["net"],
+                        "size_mm": [round(p["w"], 2), round(p["h"], 2)],
+                        "in_pad_vias": in_pad_cnt,
+                        "local_vias_0p8mm": local_cnt,
+                        "nearest_via_mm": round(nearest, 3) if math.isfinite(nearest) else None,
+                    }
+                    epad_report.append(entry)
+                    if local_cnt == 0:
+                        pwrvia_errors.append({"type": "epad_zero_vias", **entry})
+
+            # 7b. 2-pin SMD decoupling caps GND via proximity
+            if gnd_plane_nets and re.match(r"^C([0-9_]|$)", ref_u):
+                smd_pads = [p for p in cpads if p["layer"] in (1, 2)]
+                if len(smd_pads) == 2:
+                    p0, p1 = smd_pads[0], smd_pads[1]
+                    gnd_p, pwr_p = None, None
+                    if p0["net"] in gnd_plane_nets and p1["net"] and p1["net"] not in gnd_plane_nets:
+                        gnd_p, pwr_p = p0, p1
+                    elif p1["net"] in gnd_plane_nets and p0["net"] and p0["net"] not in gnd_plane_nets:
+                        gnd_p, pwr_p = p1, p0
+                    if gnd_p and pwr_p and _is_power_net(pwr_p["net"], inner_plane_nets | all_pour_nets):
+                        nearest = min(
+                            (_pad_edge_dist_mm(gnd_p["x"], gnd_p["y"], gnd_p["w"], gnd_p["h"], v["x"], v["y"]) for v in vias_by_net.get(gnd_p["net"], ())),
+                            default=float("inf"),
+                        )
+                        decap_dists.append(nearest)
+                        if nearest > max_decap_gnd_via_mm:
+                            item = {
+                                "type": "decap_gnd_via_far",
+                                "ref": des,
+                                "pad": gnd_p["num"],
+                                "rail": pwr_p["net"],
+                                "net": gnd_p["net"],
+                                "nearest_via_mm": round(nearest, 3) if math.isfinite(nearest) else None,
+                            }
+                            if nearest >= decap_err_thr:
+                                pwrvia_errors.append(item)
+                            else:
+                                pwrvia_warns.append(item)
+
+    gate_pwrvia_01 = {
+        "pass": len(pwrvia_errors) == 0,
+        "epads_checked": len(epad_report),
+        "epads": epad_report,
+        "decaps_checked": len(decap_dists),
+        "decaps_le_1p5mm": sum(1 for d in decap_dists if d <= 1.5),
+        "max_decap_gnd_via_mm": round(max(decap_dists), 3) if decap_dists else None,
+        "error_count": len(pwrvia_errors),
+        "warn_count": len(pwrvia_warns),
+        "errors": pwrvia_errors[:20],
+        "warns": pwrvia_warns[:20],
+    }
+
+    # -------------------------------------------------------------------------
+    # 8. GATE-VIA-01 (Same-net non-endpoint via grazing, exact 1-hop 0.45 mm exemption)
+    # -------------------------------------------------------------------------
+    via_errors = []
+    via_warns = []
+    for (net, lay), lsegs in segs_by_nl.items():
+        if not net:
+            continue
+        is_pwr = _is_power_net(net, inner_plane_nets | all_pour_nets)
+        vs = vias_by_net.get(net, [])
+        if not vs:
+            continue
+        v_conn: dict[int, list[tuple[float, float]]] = defaultdict(list)
+        for vi, v in enumerate(vs):
+            for s in lsegs:
+                if math.hypot(s["x1"] - v["x"], s["y1"] - v["y"]) < 0.04:
+                    v_conn[vi].append((s["x2"], s["y2"]))
+                elif math.hypot(s["x2"] - v["x"], s["y2"] - v["y"]) < 0.04:
+                    v_conn[vi].append((s["x1"], s["y1"]))
+        for s in lsegs:
+            for vi, v in enumerate(vs):
+                if is_inside_pad_mm(v["x"], v["y"], net, lay):
+                    continue
+                if math.hypot(s["x1"] - v["x"], s["y1"] - v["y"]) < 0.04 or math.hypot(s["x2"] - v["x"], s["y2"] - v["y"]) < 0.04:
+                    continue
+                if any(
+                    (math.hypot(s["x1"] - cx, s["y1"] - cy) < 0.02 or math.hypot(s["x2"] - cx, s["y2"] - cy) < 0.02)
+                    and math.hypot(cx - v["x"], cy - v["y"]) < 0.45
+                    for cx, cy in v_conn.get(vi, ())
+                ):
+                    continue
+                clr = _dist_pt_seg(v["x"], v["y"], s["x1"], s["y1"], s["x2"], s["y2"]) - v["dia"] * 0.5 - s["w"] * 0.5
+                if clr < 0.05:
+                    item = {"net": net, "layer": lay, "via_mm": [round(v["x"], 2), round(v["y"], 2)], "edge_clr_mm": round(clr, 3)}
+                    if not is_pwr:
+                        via_errors.append(item)
+                    else:
+                        via_warns.append(item)
+    gate_via_01 = {
+        "pass": len(via_errors) == 0,
+        "error_count": len(via_errors),
+        "warn_count": len(via_warns),
+        "errors_sample": via_errors[:15],
+    }
+
+    # -------------------------------------------------------------------------
+    # 9. GATE-DETOUR-01 (2-pin/3-pin non-power signal nets > 2.0x Manhattan MST for MST >= 5 mm)
+    # -------------------------------------------------------------------------
+    detour_violations = []
+    max_detour_seen = 0.0
+    for net, segs in segs_by_net.items():
+        if _is_power_net(net, inner_plane_nets | all_pour_nets):
+            continue
+        npads = pads_by_net.get(net, [])
+        if len(npads) not in (2, 3):
+            continue
+        mst = _manhattan_mst([(p["x"], p["y"]) for p in npads])
+        if mst < 5.0:
+            continue
+        actual_l = sum(math.hypot(s["x2"] - s["x1"], s["y2"] - s["y1"]) for s in segs)
+        ratio = actual_l / mst
+        if ratio > max_detour_seen:
+            max_detour_seen = ratio
+        if ratio > max_detour:
+            detour_violations.append({
+                "net": net,
+                "length_mm": round(actual_l, 2),
+                "mst_mm": round(mst, 2),
+                "ratio": round(ratio, 2),
+            })
+    gate_detour_01 = {
+        "pass": len(detour_violations) == 0,
+        "max_ratio_seen": round(max_detour_seen, 2),
+        "violation_count": len(detour_violations),
+        "violations": detour_violations,
+    }
+
+    # -------------------------------------------------------------------------
+    # 10. GATE-BROADSIDE-01 (Unshielded adjacent signal layers parallel overlap > 5.0 mm within 0.25 mm)
+    # -------------------------------------------------------------------------
+    inner_layers = [lay for lay in copper_layers if lay >= 15]
+    inner_kind: dict[int, str] = {}
+    for lay in inner_layers:
+        has_plane = lay in inner_plane_layers
+        n_segs = sum(1 for s in lines_mm if s["layer"] == lay)
+        inner_kind[lay] = "PLANE" if (has_plane and n_segs < 20) else "SIGNAL"
+    adj_sig_pairs = [
+        (inner_layers[i], inner_layers[i + 1])
+        for i in range(len(inner_layers) - 1)
+        if inner_kind.get(inner_layers[i]) == "SIGNAL" and inner_kind.get(inner_layers[i + 1]) == "SIGNAL"
+    ]
+    broadside_warns = []
+    segs_by_layer: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    for s in lines_mm:
+        if s["net"]:
+            segs_by_layer[s["layer"]].append(s)
+    for l1, l2 in adj_sig_pairs:
+        pair_ov: dict[tuple[str, str], float] = defaultdict(float)
+        for sa in segs_by_layer.get(l1, ()):
+            for sb in segs_by_layer.get(l2, ()):
+                if sa["net"] == sb["net"]:
+                    continue
+                if max(sa["x1"], sa["x2"]) + 0.5 < min(sb["x1"], sb["x2"]) or min(sa["x1"], sa["x2"]) - 0.5 > max(sb["x1"], sb["x2"]):
+                    continue
+                if max(sa["y1"], sa["y2"]) + 0.5 < min(sb["y1"], sb["y2"]) or min(sa["y1"], sa["y2"]) - 0.5 > max(sb["y1"], sb["y2"]):
+                    continue
+                ov, perp = _parallel_overlap((sa["x1"], sa["y1"]), (sa["x2"], sa["y2"]), (sb["x1"], sb["y1"]), (sb["x2"], sb["y2"]))
+                if ov > 0.05 and perp <= 0.25:
+                    k = (sa["net"], sb["net"]) if sa["net"] < sb["net"] else (sb["net"], sa["net"])
+                    pair_ov[k] += ov
+        for (na, nb), tot in sorted(pair_ov.items(), key=lambda kv: -kv[1]):
+            if tot > 5.0 and not (_is_power_net(na, inner_plane_nets) and _is_power_net(nb, inner_plane_nets)):
+                broadside_warns.append({"layers": [l1, l2], "net_a": na, "net_b": nb, "overlap_mm": round(tot, 2)})
+    gate_broadside_01 = {
+        "pass": True,
+        "adj_signal_pairs": adj_sig_pairs,
+        "warn_count": len(broadside_warns),
+        "warnings": broadside_warns[:15],
+    }
+
+    # -------------------------------------------------------------------------
+    # 11. GATE-PIN1-DOT (External IC Pin-1 silkscreen orientation dot coverage)
+    # -------------------------------------------------------------------------
     missing_pin1 = []
-    for ic in active_ics:
-        target_silk = 4 if ic["layer"] == 2 else 3
-        p1x = ic.get("p1x", ic["x"])
-        p1y = ic.get("p1y", ic["y"])
+    for ic in active_ics_raw:
+        target_silk = 4 if int(ic["layer"]) == 2 else 3
+        p1x = float(ic.get("p1x", ic["x"]))
+        p1y = float(ic.get("p1y", ic["y"]))
         found_dot = any(
-            d["layer"] == target_silk and math.hypot(d["x"] - p1x, d["y"] - p1y) <= 180.0
-            for d in silk_dots
+            int(d["layer"]) == target_silk and math.hypot(float(d["x"]) - p1x, float(d["y"]) - p1y) <= 180.0
+            for d in silk_dots_raw
         )
         if not found_dot:
             missing_pin1.append(ic["des"])
-
-    drc_res = raw.get("drcPass")
-    drc_total = sum(int(g.get("count", 0)) for g in drc_res) if isinstance(drc_res, list) else -1
-
-    report = {
-        "counts": raw.get("counts"),
-        "gates": {
-            "GATE-DRC": {
-                "pass": drc_total == 0 and raw.get("counts", {}).get("ratlines", 0) == 0,
-                "total_errors": drc_total,
-                "result": drc_res,
-            },
-            "GATE-PAD-CLR": {
-                "pass": len(violations_pad) == 0 and min_clr_mil < 1e9,
-                "pads_checked": len(pads),
-                "min_cross_designator_clearance_mil": round(min_clr_mil, 3) if min_clr_mil < 1e9 else None,
-                "min_cross_designator_clearance_mm": round(min_clr_mil / 39.3700787, 4) if min_clr_mil < 1e9 else None,
-                "violation_count": len(violations_pad),
-                "violations_sample": violations_pad[:15],
-            },
-            "GATE-ANGLE-01": {
-                "pass": len(angle_violations) == 0,
-                "violation_count": len(angle_violations),
-                "free_deg2_bends": free_deg2_count,
-                "sum_tia_violations": sum_tia_count,
-                "violations_sample": angle_violations[:15],
-            },
-            "GATE-PIN1-DOT": {
-                "pass": len(missing_pin1) == 0 and len(active_ics) > 0,
-                "active_ics_checked": len(active_ics),
-                "silk_dots_found": len(silk_dots),
-                "missing_count": len(missing_pin1),
-                "missing_designators": missing_pin1,
-            },
-        },
+    gate_pin1_dot = {
+        "pass": len(missing_pin1) == 0 and len(active_ics_raw) > 0,
+        "active_ics_checked": len(active_ics_raw),
+        "silk_dots_found": len(silk_dots_raw),
+        "missing_count": len(missing_pin1),
+        "missing_designators": missing_pin1,
     }
+
+    gates: dict[str, Any] = {
+        "GATE-DRC": gate_drc,
+        "GATE-PAD-CLR": gate_pad_clr,
+        "GATE-NET-EXIST": gate_net_exist,
+        "GATE-ANGLE-01": gate_angle_01,
+        "GATE-LOOP-01": gate_loop_01,
+        "GATE-PLANE-01": gate_plane_01,
+        "GATE-PWRVIA-01": gate_pwrvia_01,
+        "GATE-VIA-01": gate_via_01,
+        "GATE-DETOUR-01": gate_detour_01,
+        "GATE-BROADSIDE-01": gate_broadside_01,
+        "GATE-PIN1-DOT": gate_pin1_dot,
+    }
+
+    # Optional GATE-REGR-01
+    if regression_snap is not None:
+        cur = build_snapshot(raw)
+        regr_errs = []
+        if cur["ratlines"] > regression_snap.get("ratlines", 0):
+            regr_errs.append(f"ratlines regressed {regression_snap.get('ratlines', 0)} -> {cur['ratlines']}")
+        for net, pinfo in regression_snap.get("nets", {}).items():
+            cinfo = cur["nets"].get(net)
+            if not cinfo:
+                regr_errs.append(f"net {net} lost all traces/vias")
+            elif pinfo["min_width_mm"] > 0 and cinfo["min_width_mm"] > 0 and cinfo["min_width_mm"] < pinfo["min_width_mm"] * 0.90:
+                regr_errs.append(f"net {net} width shrunk {pinfo['min_width_mm']} -> {cinfo['min_width_mm']} mm")
+        gates["GATE-REGR-01"] = {"pass": len(regr_errs) == 0, "error_count": len(regr_errs), "errors": regr_errs}
+
+    all_pass = all(bool(g.get("pass")) for g in gates.values())
+    return {
+        "schema_version": "easyeda-pcb-audit/2.0-11gates",
+        "all_pass": all_pass,
+        "gates_passed": sum(1 for g in gates.values() if g.get("pass")),
+        "gates_total": len(gates),
+        "counts": raw.get("counts"),
+        "gates": gates,
+    }
+
+
+def run_pcb_audit(
+    cli: LcedaCli,
+    out_json: Path | None = None,
+    *,
+    snapshot_path: Path | None = None,
+    regression_path: Path | None = None,
+) -> dict[str, Any]:
+    raw = extract_live_board(cli)
+    if snapshot_path:
+        snapshot_path.write_text(json.dumps(build_snapshot(raw), indent=2, ensure_ascii=False), encoding="utf-8")
+    regr = json.loads(regression_path.read_text(encoding="utf-8")) if regression_path else None
+    report = evaluate_board(raw, regression_snap=regr)
     if out_json:
         out_json.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
 
 
-if __name__ == "__main__":
+def main() -> int:
+    ap = argparse.ArgumentParser(description="EasyEDA Pro 11-Gate Pre-Fab PCB Audit Suite")
+    ap.add_argument("--json", dest="out_json", type=Path, default=ROOT / "audits" / "tc3_pd64_pcb_audit.json")
+    ap.add_argument("--snapshot", type=Path, default=None, help="Write pre-rework baseline snapshot JSON")
+    ap.add_argument("--regression", type=Path, default=None, help="Compare against baseline snapshot JSON (GATE-REGR-01)")
+    args = ap.parse_args()
+
     cli = LcedaCli()
-    rep = run_pcb_audit(cli, ROOT / "audits" / "tc3_pd64_pcb_audit.json")
+    rep = run_pcb_audit(cli, args.out_json, snapshot_path=args.snapshot, regression_path=args.regression)
     print(json.dumps(rep, ensure_ascii=False, indent=2))
+    return 0 if rep["all_pass"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
